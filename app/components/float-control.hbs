@@ -1,10 +1,14 @@
 <ControlContainer 
     @control={{@control}} 
+    @extraClass={{ if @control.isTextUI "text-ui" "" }}
     @showLabel={{ this.showLabel }}
     @readOnly={{@control.readOnly}}
 >
     
     <div class="secondary-container">
+        {{#if (and @control.isTextUI @control.showLabel) }}
+            <label class="text-ui-label unselectable">{{ @control.label }}</label>
+        {{/if}}
         {{#if @control.isTime }}
             <Input 
                 value={{ this.time }} 

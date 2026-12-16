@@ -1,0 +1,11 @@
+<ControlContainer
+    @control={{@control}}
+    @showLabel={{ false }}
+    @noBackground={{ true }}
+>
+    <div class="ghost-item" title={{ @control.ghostAddress }}>
+        <span class="ghost-icon">?</span>
+        <span class="ghost-address">{{ @control.ghostAddress }}</span>
+    </div>
+    {{yield}}
+</ControlContainer>

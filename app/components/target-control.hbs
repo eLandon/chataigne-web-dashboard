@@ -1,0 +1,30 @@
+{{!-- TargetParameterUI: target button on the left, then the target's path
+      (step buttons when editable, a plain label when read-only) --}}
+<ControlContainer 
+    @control={{@control}} 
+    @showLabel={{ false }}
+    @noBackground={{ true }}
+>
+    <div class="target-ui {{ if @control.hasTarget "has-target" "no-target" }} {{ if @control.readOnly "readOnly" "" }}" title={{ @control.value }} {{ style this.fontStyles }}>
+        <span class="target-button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="6.5" />
+                <circle cx="10" cy="10" r="2" />
+                <line x1="10" y1="0.5" x2="10" y2="5" />
+                <line x1="10" y1="15" x2="10" y2="19.5" />
+                <line x1="0.5" y1="10" x2="5" y2="10" />
+                <line x1="15" y1="10" x2="19.5" y2="10" />
+            </svg>
+        </span>
+        {{#if this.showSteps }}
+            <span class="target-steps">
+                {{#each this.stepLabels as |step| }}
+                    <span class="target-step">{{ step }}</span>
+                {{/each}}
+            </span>
+        {{else}}
+            <span class="target-label">{{ @control.labelText }}</span>
+        {{/if}}
+    </div>
+    {{yield}}
+</ControlContainer>

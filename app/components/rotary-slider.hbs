@@ -10,9 +10,9 @@
     {{will-destroy this.unregisterListener}}
 >
     <svg>
-        <path fill="none" stroke="#383838" stroke-width={{ this.strokeWidth2 }} d={{ this.arcDataBorder }} />
-        <path fill="none" stroke="{{ @bgColor }}" stroke-width={{ this.strokeWidth }} d={{ this.arcDataBg }} />
-        <path fill="none" stroke="{{ @fgColor }}" stroke-width={{ this.strokeWidth }} d={{ this.arcData }} />
+        <path fill="none" style="stroke: var(--cwd-container-border)" stroke-width={{ this.strokeWidth2 }} d={{ this.arcDataBorder }} />
+        <path fill="none" style="stroke: {{ @bgColor }}" stroke-width={{ this.strokeWidth }} d={{ this.arcDataBg }} />
+        <path fill="none" style="stroke: {{ @fgColor }}" stroke-width={{ this.strokeWidth }} d={{ this.arcData }} />
     </svg>
 
     <label 

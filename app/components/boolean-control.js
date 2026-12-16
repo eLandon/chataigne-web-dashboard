@@ -1,5 +1,7 @@
 import ControlComponent from './control';
 import { action } from '@ember/object';
+import { cssFontSize, autoButtonFontHeight } from '../utils/chataigne-ui';
+import fitText from '../utils/fit-text';
 
 export default class BooleanControlComponent extends ControlComponent {  
   valueOnStart = false;
@@ -68,36 +70,51 @@ export default class BooleanControlComponent extends ControlComponent {
     }
   }
   
+  @action
+  fit(element) {
+    // BoolButtonToggleUI: centred text, up to 3 lines
+    fitText(element, 3);
+  }
+
+  // Boolean button text size: Chataigne ignores Text Size and
+  // derives the size from min(height, width).
+  get buttonFontSize() {
+    let control = this.args.control;
+    if (!this.settings.displayLayout) return "14px";
+    // Chataigne 1.10.5 ignores Text Size here; the web honours it when set.
+    if (control.textSize > 0) return cssFontSize(control.textSize);
+    return cssFontSize(autoButtonFontHeight(control.width, control.height));
+  }
+
   get customizeStyles() {
     let control = this.args.control;
-    let h = control.height;
-    let fontSize = 14;
 
-    if (control.textSize) {
-      fontSize = control.textSize;
-    } else {
-      if (h <= 15) {
-        fontSize = 9;
-      } else if (h <= 25) {
-        fontSize = 10;
-      } else if (h <= 35) {
-        fontSize = 12;
-      } else if (h <= 45) {
-        fontSize = 16;
+    if (control.buttonUI) {
+      // BoolButtonToggleUI: on = Foreground Color (else highlight, or
+      // feedback when read-only); off = Background Color (else grey).
+      let color;
+      if (control.value) {
+        if (control.readOnly) color = "var(--cwd-feedback)";
+        else color = control.fgColor ? control.fgColorRgba : "var(--cwd-highlight)";
       } else {
-        fontSize = 22;
-      } 
+        color = control.bgColor ? control.bgColorRgba : "var(--cwd-button-color)";
+      }
+
+      return {
+        fontSize: this.buttonFontSize,
+        "--button-color": color,
+        ...((control.textColor) && { "--button-text": control.textColorRgba }),
+      };
     }
 
-    let styles = {
-      fontSize: fontSize + "px",
+    // checkbox / colour indicator
+    let h = control.height;
+    let fontSize = (control.textSize) ? cssFontSize(control.textSize) : ((h < 25) ? "9px" : "14px");
+
+    return {
+      fontSize: fontSize,
       ...((control.bgColor) && { background: control.bgColorRgba }),
       ...((control.textColor) && { color: control.textColorRgba }),
-      ...((control.borderColor) && { borderColor: control.borderColorRgba }),
-      ...((control.borderWidth) && { borderWidth: this.borderWidth + "px" }),
-      ...((control.value && control.bgColor)) && { filter: "brightness(1.5)" },
     };
-
-    return styles;
   }
 }

@@ -1,0 +1,13 @@
+<ControlContainer
+    @control={{@control}}
+    @showLabel={{ @control.showLabel }}
+>
+    <div class="main-input file-input {{ if @control.isImage "has-preview" "" }}" title={{ @control.value }}>
+        {{#if @control.isImage }}
+            <img class="file-preview" src={{ @control.fileSrc }} alt={{ @control.fileName }} />
+        {{else}}
+            <span class="file-name" {{ style this.customizeStyles }}>{{ @control.fileName }}</span>
+        {{/if}}
+    </div>
+    {{yield}}
+</ControlContainer>

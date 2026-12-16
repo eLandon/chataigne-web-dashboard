@@ -14,6 +14,10 @@
 
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/vendor.css">
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/chataigne-web-dashboard.css">
+    <!-- Theme, editable without rebuilding: fixed name (see ember-cli-build.js)
+         and unquoted rel so that ember-cli-sri adds no integrity hash, which
+         would block the file once edited. -->
+    <link rel=stylesheet href="{{rootURL}}theme.css">
 
     {{content-for "head-footer"}}
   </head>

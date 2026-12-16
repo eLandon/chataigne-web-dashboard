@@ -1,5 +1,7 @@
 import ControlComponent from './control';
 import { action } from '@ember/object';
+import { cssFontSize, autoButtonFontHeight } from '../utils/chataigne-ui';
+import fitText from '../utils/fit-text';
 
 export default class TriggerControlComponent extends ControlComponent {  
   @action
@@ -15,35 +17,36 @@ export default class TriggerControlComponent extends ControlComponent {
     // control.save();
   }
 
+  @action
+  fit(element) {
+    // TriggerButtonUI: centred text on one line
+    fitText(element, 1);
+  }
+
+  // TriggerButtonUI: Text Size when set, else auto size from
+  // min(height, width).
+  get fontSize() {
+    let control = this.args.control;
+    if (!this.settings.displayLayout) return "14px";
+    if (control.textSize) return cssFontSize(control.textSize);
+    return cssFontSize(autoButtonFontHeight(control.width, control.height));
+  }
+
   get customizeStyles() {
     let control = this.args.control;
-    let h = control.height;
-    let fontSize = 16;
+    let color;
 
-    if (!this.settings.displayLayout) {
-      fontSize = 14;
-    } else if (control.textSize) {
-      fontSize = control.textSize;
+    if (control.triggered) {
+      color = (control.readOnly) ? "var(--cwd-feedback)" : "var(--cwd-highlight)";
     } else {
-      if (h <= 15) {
-        fontSize = 9;
-      } else if (h <= 25) {
-        fontSize = 10;
-      } else if (h <= 35) {
-        fontSize = 12;
-      } else if (h <= 45) {
-        fontSize = 16;
-      } else {
-        fontSize = 22;
-      } 
+      color = (control.bgColor) ? control.bgColorRgba : "var(--cwd-button-color)";
     }
 
     let styles = {
-      fontSize: fontSize + "px",
-      ...((control.bgColor) && { background: control.bgColorRgba }),
-      ...((control.textColor) && { color: control.textColorRgba }),
+      fontSize: this.fontSize,
+      "--button-color": color,
+      ...((control.textColor) && { "--button-text": control.textColorRgba }),
       ...((control.textColor) && { mixBlendMode: "normal" }),
-      ...((control.triggered && control.bgColor)) && { filter: "brightness(1.5)" },
     };
 
     return styles;
@@ -58,7 +61,8 @@ export default class TriggerControlComponent extends ControlComponent {
         backgroundSize: '100% 100%',
         border: 'none',
         backgroundColor: 'unset !important',
-        ...((!control.triggered) && { filter: 'grayscale(100%)' }),
+        // Keep Saturation: image stays in colour when idle
+        ...((!control.triggered && !control.keepSaturation) && { filter: 'grayscale(100%)' }),
       }
     } else {
       return {}

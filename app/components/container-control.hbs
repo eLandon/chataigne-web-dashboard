@@ -1,0 +1,14 @@
+<ControlContainer
+    @control={{@control}}
+    @showLabel={{ false }}
+>
+    <div class="container-item">
+        {{#if @control.root }}
+            <div class="container-title">{{ @control.root.name }}</div>
+            {{#each @control.root.children as |node| }}
+                <ContainerNode @node={{ node }} @readOnly={{ @control.readOnly }} />
+            {{/each}}
+        {{/if}}
+    </div>
+    {{yield}}
+</ControlContainer>

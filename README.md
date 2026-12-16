@@ -3,6 +3,35 @@
 This project is a web dashboard for [Chataigne](http://benjamin.kuperberg.fr/chataigne).
 It's a Ember.js based javascript client that connects to the Chataigne dashboard websocket. 
 
+## Rendering and theming
+
+The dashboard follows Chataigne's own rendering rules (juce_organicui) for the
+data Chataigne already sends:
+
+* Enum bars: Background, Foreground (selected option) and Text colours; Text
+  Size when set (Chataigne 1.10.5 ignores it), else min(15, height x 0.6).
+* Boolean buttons: Foreground Color when on; Text Size when set
+  (Chataigne 1.10.5 ignores it), else auto size from min(height, width); up to
+  3 lines.
+* Triggers: Text Size when set, else auto size; highlight colour when
+  triggered; Keep Saturation honoured for images.
+* Long labels are squeezed horizontally (down to 70 %) before an ellipsis, like
+  `drawFittedText`.
+* Opaque Background, Custom description (tooltip), Read Only (theme colour
+  instead of a hard-coded blue), and live updates of these settings.
+* Each item carries `data-name="<item short name>"` for CSS targeting.
+
+**Theme**: `public/theme.css` (copied as is to `dist/theme.css`) is loaded after
+the main stylesheet and can be edited without rebuilding. It overrides the
+`--cwd-*` variables declared at the top of `app/styles/app.scss`. Item settings
+made in Chataigne still take precedence.
+
+**Deployment**: Chataigne serves a `dashboard` folder placed next to the
+`.noisette` file first, before the one in the Documents folder.
+
+**Build**: Ember 3.20 builds with Node 16 and `JOBS=1 npm run build` (newer
+Node versions fail).
+
 ## How to use this with Chataigne
 * Copy the "dist" folder into your Chataigne Document folder (on Windows: %USERPROFILE%\Documents\Chataigne)
 * Rename the "dist" folder to "dashboard". 

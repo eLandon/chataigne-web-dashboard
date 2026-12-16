@@ -5,6 +5,10 @@ const EmberApp = require('ember-cli/lib/broccoli/ember-app');
 module.exports = function(defaults) {
   let app = new EmberApp(defaults, {
     // Add options here
+    fingerprint: {
+      // theme.css keeps its name so it can be edited after the build
+      exclude: ['theme.css']
+    },
     'ember-pickr': {
       themes: ['classic', 'monolith', 'nano']
     }

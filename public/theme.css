@@ -1,0 +1,20 @@
+/*
+ * Optional theme for the Chataigne web dashboard.
+ *
+ * This file is loaded after the main stylesheet and is not processed by the
+ * build: edit it directly in the deployed "dashboard" folder, no rebuild
+ * needed. Override any of the --cwd-* variables declared at the top of
+ * app/styles/app.scss. A setting made on an item in Chataigne (background,
+ * foreground, text colour...) still takes precedence over the theme.
+ *
+ * Each item also carries data-name="<item short name>" for targeted rules.
+ *
+ * Example:
+ *
+ * :root {
+ *   --cwd-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+ *   --cwd-highlight: #3d9be9;
+ *   --cwd-button-overlay: none;
+ *   --cwd-button-radius: 0;
+ * }
+ */

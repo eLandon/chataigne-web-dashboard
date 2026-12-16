@@ -29,6 +29,8 @@ export default class ControlModel extends Model {
     @attr('boolean') borderColorEnabled
     @attr('number') borderWidth
     @attr('boolean') opaqueBackground
+    @attr('boolean') keepSaturation
+    @attr('string') ghostAddress
     @attr('string') customImage
     @attr() colorMap
     @attr() options

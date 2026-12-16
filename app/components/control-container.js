@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { inject as service } from '@ember/service';
+import { cssFontSize } from '../utils/chataigne-ui';
 
 export default class ControlContainerComponent extends Component {
   @service('settings') settings
@@ -39,7 +40,7 @@ export default class ControlContainerComponent extends Component {
   get customizeStyles() {
     let control = this.args.control;
     let styles = {
-      ...((control.bgColor) && { background: control.bgColorRgba }),
+      ...((control.bgColor && !this.args.noBackground) && { background: control.bgColorRgba }),
       ...((control.textColor) && { color: control.textColorRgba }),
       ...((control.textColor) && { mixBlendMode: "normal" }),
       ...((control.borderColorEnabled) && { borderColor: control.borderColorRgba }),
@@ -61,24 +62,36 @@ export default class ControlContainerComponent extends Component {
     if (control.textColor) {
       textColor = control.textColorRgba;
     } else if (control.readOnly) {
-      textColor = "#18b5ef";
+      textColor = "var(--cwd-feedback)";
     }
 
     if (!this.settings.displayLayout) {
       fontSize = 12;
     } else if (control.textSize) {
-      fontSize = control.textSize;
+      fontSize = cssFontSize(control.textSize);
     } else {
       if (h < 25) fontSize = 9;
       else fontSize = 14;
     }
 
     let styles = {
-      fontSize: fontSize + "px",
+      fontSize: (typeof fontSize === "number") ? fontSize + "px" : fontSize,
       ...((control.textColor || control.readOnly) && { color: textColor }),
     };
 
     return styles;
+  }
+
+  // Chataigne's Custom description, shown as a tooltip
+  get tooltip() {
+    let d = this.args.control.customDescription;
+    return (d && String(d).length > 0) ? d : undefined;
+  }
+
+  // Opaque Background unchecked in Chataigne: transparent background
+  // (only sent by recent versions, hence the strict test)
+  get isTransparent() {
+    return this.args.control.opaqueBackground === false;
   }
 
   get showLabel() {

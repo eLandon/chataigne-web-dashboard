@@ -1,5 +1,5 @@
-<div class="enum-bar-container unselectable {{ if @readOnly "disabled" ""}} {{ if @control.isVerticalEnumBar "vertical" ""}}"
-    {{ style this.containerStyles }}
+<div class="enum-bar-container unselectable {{ if @control.readOnly "disabled" ""}} {{ if @control.isVerticalEnumBar "vertical" ""}}"
+    {{ style this.colorStyles }}
 >
      {{#each @control.options as |optionValue| }}
         <div 
@@ -7,7 +7,10 @@
             {{ on "click" (fn this.setValue optionValue)}}
             {{ style this.optionStyles }}
         >
-            <span class="enum-bar-label">{{optionValue}}</span>
+            <span class="enum-bar-label"
+                {{ did-insert this.fit }}
+                {{ did-update this.fit optionValue this.fontSize this.optionWidth }}
+            >{{optionValue}}</span>
         </div>
     {{/each}}
 </div>

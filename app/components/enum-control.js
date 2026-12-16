@@ -1,5 +1,6 @@
 import ControlComponent from './control';
 import { action } from '@ember/object';
+import { cssFontSize } from '../utils/chataigne-ui';
 
 export default class EnumControlComponent extends ControlComponent {  
   @action
@@ -24,14 +25,14 @@ export default class EnumControlComponent extends ControlComponent {
     let fontSize;
 
     if (control.textSize) {
-      fontSize = control.textSize;
+      fontSize = cssFontSize(control.textSize);
     } else {
       if (h < 25) fontSize = 9;
       else fontSize = 14;
     }
 
     let styles = {
-      fontSize: fontSize + "px",
+      fontSize: (typeof fontSize === "number") ? fontSize + "px" : fontSize,
       ...((control.bgColor) && { background: control.bgColorRgba }),
       ...((control.textColor) && { color: control.textColorRgba }),
     };

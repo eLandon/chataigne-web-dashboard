@@ -1,8 +1,9 @@
-<div class="control {{ @extraClass }} {{ @control.modelName }} {{ if @control.hasAllRanges "" "no-range"}} {{ if @control.isVertical "vertical" ""}} {{ if @useWidthSplit "width-split" "" }} {{ if @control.isColorIndicator "color-indicator-control" "" }} {{ if @control.is2DCanvas "canvas2d" "" }} {{ if @control.showLabel "showLabel" "hideLabel" }}"
+<div class="control {{ @extraClass }} {{ @control.modelName }} {{ if @control.hasAllRanges "" "no-range"}} {{ if @control.isVertical "vertical" ""}} {{ if @useWidthSplit "width-split" "" }} {{ if @control.isColorIndicator "color-indicator-control" "" }} {{ if @control.is2DCanvas "canvas2d" "" }} {{ if @control.showLabel "showLabel" "hideLabel" }} {{ if @control.readOnly "readOnly" "" }} {{ if this.isTransparent "transparent-bg" "" }}"
+    data-name={{ @control.name }}
     {{ style this.positionStyles }}
     {{ style this.customizeStyles }}
     {{ style this.fontStyles }}
-    alt={{ @control.customDescription }}
+    title={{ this.tooltip }}
 >
     {{#if this.showLabel }}
             <div class="label-container unselectable">

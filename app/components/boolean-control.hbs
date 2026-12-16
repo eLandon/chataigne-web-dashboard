@@ -1,6 +1,7 @@
 <ControlContainer 
     @control={{@control}} 
     @showLabel={{ this.showLabel }}
+    @noBackground={{ @control.buttonUI }}
 >
     <div 
         class="main-input {{ if @control.value "enabled" "disabled"}} {{ if @control.readOnly "readOnly" "" }}"  
@@ -16,7 +17,10 @@
                 {{ style this.customizeStyles }}
             >   
                 {{#if @control.showLabel }}
-                    {{@control.label}}
+                    <span class="button-label"
+                        {{ did-insert this.fit }}
+                        {{ did-update this.fit @control.label this.buttonFontSize @control.width @control.height }}
+                    >{{@control.label}}</span>
                 {{/if}}
             </button>
         {{else}}

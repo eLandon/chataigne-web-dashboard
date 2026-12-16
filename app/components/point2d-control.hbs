@@ -2,11 +2,12 @@
     @control={{@control}} 
     @showLabel={{ this.showLabel }}
     @useWidthSplit={{ this.useWidthSplit }}
+    @extraClass={{ if this.showLayoutCanvas "p2d-extended-open" "" }}
 >
     <div class="secondary-container">
         {{#if @control.hasAllRanges }}
             {{#unless @control.is2DCanvas}}
-                <button {{on "click" this.toggleCanvas}}>2D Canvas</button>
+                <button type="button" {{on "click" this.toggleCanvas}}>2D Canvas</button>
             {{/unless}}
         {{/if}}
         <Input 
@@ -62,6 +63,10 @@
                 @readOnly={{ @control.readOnly }} 
             />
         {{else}}
+            <div class="p2d-sliders">
+                {{#if this.canToggleCanvas }}
+                    <button type="button" class="p2d-canvas-toggle {{ if this.displayCanvas "open" "" }}" title="2D Canvas" {{ on "click" this.toggleCanvas }}></button>
+                {{/if}}
                 <RangeSlider 
                     @name={{ @control.id }}
                     @value={{ @control.value }}
@@ -100,6 +105,41 @@
 
                     @readOnly={{ @control.readOnly }}
                 />
+            </div>
+            {{#if this.showLayoutCanvas }}
+                <div class="p2d-extended">
+                    <CanvasPoint2d 
+                        @value={{ @control.value }}
+                        @min={{ @control.minVal }}
+                        @max={{ @control.maxVal }}
+
+                        @value2={{ @control.value2 }}
+                        @min2={{ @control.minVal2 }}
+                        @max2={{ @control.maxVal2 }}
+
+                        @invertX={{ @control.invertX }}
+                        @invertY={{ @control.invertY }}
+                        @stretchMode={{ @control.stretchMode }}
+
+                        @label={{ @control.label }}
+                        @showLabel={{ false }}
+                        @width={{ @control.width }}
+                        @height={{ this.extendedCanvasHeight }}
+
+                        @fgColor={{ this.fgColorRgba }}
+                        @bgColor={{ this.bgColorRgba }}
+                        @textColor={{ this.args.control.textColorRgba }}
+
+                        @onInput={{this.setValue}}
+                        @onInput2={{this.setValue2}}
+
+                        @onUpdate={{ this.update }}
+                        @onFinishEditing={{ this.onFinishEditing }}
+
+                        @readOnly={{ @control.readOnly }} 
+                    />
+                </div>
+            {{/if}}
         {{/if}}
     </div>
 

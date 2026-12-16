@@ -1,6 +1,7 @@
 <ControlContainer 
     @control={{@control}} 
     @showLabel={{ false }}
+    @noBackground={{ true }}
 >
     <div class="clear"></div>
     <button 
@@ -12,7 +13,10 @@
         {{ style this.customImageStyles }}
     >   
         {{#if @control.showLabel }}
-            {{@control.label}}
+            <span class="button-label"
+                {{ did-insert this.fit }}
+                {{ did-update this.fit @control.label this.fontSize @control.width @control.height }}
+            >{{@control.label}}</span>
         {{/if}}
     </button>
 

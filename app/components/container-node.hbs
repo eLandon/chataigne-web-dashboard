@@ -1,0 +1,51 @@
+{{#if @node.isContainer }}
+    <div class="container-node container-group">
+        <div class="container-group-title" role="button" {{ on "click" this.toggle }}>
+            <span class="container-arrow">{{ if @node.expanded "▾" "▸" }}</span> {{ @node.name }}
+        </div>
+        {{#if @node.expanded }}
+            <div class="container-group-content">
+                {{#each @node.children as |child| }}
+                    <ContainerNode @node={{ child }} @readOnly={{ @readOnly }} />
+                {{/each}}
+            </div>
+        {{/if}}
+    </div>
+{{else}}
+    <div class="container-node container-param {{ if this.isReadOnly "readOnly" "" }}">
+        {{#if @node.isTrigger }}
+            <button type="button" class="container-trigger" disabled={{ this.isReadOnly }} {{ on "click" this.trigger }}>{{ @node.name }}</button>
+        {{else}}
+            <label class="container-label">{{ @node.name }}</label>
+            <div class="container-value">
+                {{#if @node.isBoolean }}
+                    <button type="button" class="container-bool {{ if @node.value "on" "off" }}" disabled={{ this.isReadOnly }} {{ on "click" this.toggleBool }}></button>
+                {{else if @node.isEnum }}
+                    <select disabled={{ this.isReadOnly }} {{ on "change" this.selectOption }}>
+                        {{#each @node.options as |optionKey| }}
+                            <option value={{ optionKey }} selected={{ eq optionKey @node.value }}>{{ optionKey }}</option>
+                        {{/each}}
+                    </select>
+                {{else if @node.hasRange }}
+                    <RangeSlider
+                        @name={{ @node.controlAddress }}
+                        @value={{ @node.value }}
+                        @showValue={{ true }}
+                        @showLabel={{ false }}
+                        @min={{ @node.minVal }}
+                        @max={{ @node.maxVal }}
+                        @fgColor={{ this.fgColor }}
+                        @onInput={{ this.input }}
+                        @onUpdate={{ this.send }}
+                        @onFinishEditing={{ this.noop }}
+                        @readOnly={{ this.isReadOnly }}
+                    />
+                {{else if @node.isColor }}
+                    <span class="container-color" style={{ this.colorStyle }}></span>
+                {{else}}
+                    <input class="container-text" value={{ @node.displayValue }} disabled={{ this.isReadOnly }} {{ on "change" this.change }} />
+                {{/if}}
+            </div>
+        {{/if}}
+    </div>
+{{/if}}

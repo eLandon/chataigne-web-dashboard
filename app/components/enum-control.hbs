@@ -1,6 +1,7 @@
 <ControlContainer 
     @control={{@control}} 
     @showLabel={{ this.showLabel }}
+    @noBackground={{ @control.isEnumBar }}
 >
     <div class="main-input">
         {{#if @control.isColorIndicator}}

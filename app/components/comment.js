@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { inject as service } from '@ember/service';
+import { cssFontSize } from '../utils/chataigne-ui';
 
 export default class CommentComponent extends Component {
     @service('settings') settings
@@ -18,9 +19,22 @@ export default class CommentComponent extends Component {
     get colorStyles() {
         return {
             color: this.color,
-            fontSize: this.args.control.size + "px",
+            // Chataigne's comment size is a JUCE font height
+            fontSize: cssFontSize(this.args.control.size),
+            ...((this.args.control.backgroundAlpha > 0) && { background: this.backgroundColor }),
             ...((this.args.control.isVisible == false) && { display: "none"}), 
         }
+    }
+
+    // DashboardCommentItemUI: background = text colour darker(), with the
+    // "Background Alpha" opacity
+    get backgroundColor() {
+        let c = this.args.control.color || [1, 1, 1, 1];
+        let r = Math.round(c[0] * 127.5);
+        let g = Math.round(c[1] * 127.5);
+        let b = Math.round(c[2] * 127.5);
+
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + this.args.control.backgroundAlpha + ')';
     }
 
     get color() {

@@ -13,18 +13,26 @@ export default class CanvasPoint2dComponent extends ControlComponent {
     lastTap = 0
     
     get pointX () {
+        return Math.min(Math.max(this.rawPointX, 0), Math.max(0, this.width - 12));
+    }
+
+    get pointY () {
+        return Math.min(Math.max(this.rawPointY, 0), Math.max(0, this.height - 12));
+    }
+
+    get rawPointX () {
         if (this.args.invertX) {
-            return this.remapValue(this.args.value, this.args.min, this.args.max, this.width-12, 0); 
+            return this.remapValue(this.args.value, this.minX, this.maxX, this.width-12, 0); 
         } else {
-            return this.remapValue(this.args.value, this.args.min, this.args.max, 0, this.width-12); 
+            return this.remapValue(this.args.value, this.minX, this.maxX, 0, this.width-12); 
         }
     }    
 
-    get pointY () {
+    get rawPointY () {
         if (this.args.invertY) {
-            return this.remapValue(this.args.value2, this.args.min2, this.args.max2, 0, this.height-12); 
+            return this.remapValue(this.args.value2, this.minY, this.maxY, 0, this.height-12); 
         } else {
-            return this.remapValue(this.args.value2, this.args.min2, this.args.max2, this.height-12, 0); 
+            return this.remapValue(this.args.value2, this.minY, this.maxY, this.height-12, 0); 
         }
     }
 
@@ -183,9 +191,9 @@ export default class CanvasPoint2dComponent extends ControlComponent {
         let clickX = pageX - offsetLeft;    
 
         if (this.args.invertX) {
-            return this.remapValue(clickX, 0, elementWidth, this.args.max, this.args.min); 
+            return this.remapValue(clickX, 0, elementWidth, this.maxX, this.minX); 
         } else {
-            return this.remapValue(clickX, 0, elementWidth, this.args.min, this.args.max); 
+            return this.remapValue(clickX, 0, elementWidth, this.minX, this.maxX); 
         }    
     } 
 
@@ -202,29 +210,29 @@ export default class CanvasPoint2dComponent extends ControlComponent {
         let clickY = pageY - offsetTop;    
         
         if (this.args.invertY) {
-            return this.remapValue(clickY, elementHeight, 0, this.args.max2, this.args.min2); 
+            return this.remapValue(clickY, elementHeight, 0, this.maxY, this.minY); 
         } else {
-            return this.remapValue(clickY, elementHeight, 0, this.args.min2, this.args.max2); 
+            return this.remapValue(clickY, elementHeight, 0, this.minY, this.maxY); 
         }
     }
 
     @action 
     input(event) {
         if (this.args.onInput && !this.args.readOnly) {
-            if (this.value < this.args.min) {
-                this.value = this.args.min;
-            } else if (this.value > this.args.max) {
-                this.value = this.args.max;
+            if (this.value < this.minX) {
+                this.value = this.minX;
+            } else if (this.value > this.maxX) {
+                this.value = this.maxX;
             }
 
             this.args.onInput(this.value);
         }
 
         if (this.args.onInput2 && !this.args.readOnly) {
-            if (this.value2 < this.args.min2) {
-                this.value2 = this.args.min2;
-            } else if (this.value2 > this.args.max2) {
-                this.value2 = this.args.max2;
+            if (this.value2 < this.minY) {
+                this.value2 = this.minY;
+            } else if (this.value2 > this.maxY) {
+                this.value2 = this.maxY;
             }
 
             this.args.onInput2(this.value2);
@@ -234,16 +242,16 @@ export default class CanvasPoint2dComponent extends ControlComponent {
     @action
     update(event) {
         if (this.args.onUpdate && !this.args.readOnly) {
-            if (this.value < this.args.min) {
-                this.value = this.args.min;
-            } else if (this.value > this.args.max) {
-                this.value = this.args.max;
+            if (this.value < this.minX) {
+                this.value = this.minX;
+            } else if (this.value > this.maxX) {
+                this.value = this.maxX;
             }
 
-            if (this.value2 < this.args.min2) {
-                this.value2 = this.args.min2;
-            } else if (this.value2 > this.args.max2) {
-                this.value2 = this.args.max2;
+            if (this.value2 < this.minY) {
+                this.value2 = this.minY;
+            } else if (this.value2 > this.maxY) {
+                this.value2 = this.maxY;
             }
             this.args.onUpdate(this.value, this.value);
         }
@@ -354,12 +362,27 @@ export default class CanvasPoint2dComponent extends ControlComponent {
         return styles;
     }
 
+    // Without a range, use the same default bounds as Chataigne's dashboard
+    // item (DashboardParameterItem::updateRangeOptions).
+    bounds(min, max) {
+        let lowSet = min !== undefined && min !== null && min > -2147483648;
+        let highSet = max !== undefined && max !== null && max < 2147483647;
+        let low = lowSet ? min : (highSet ? Math.min(0, max - 1) : 0);
+        let high = highSet ? max : Math.max(1, low + 1);
+        return [low, high];
+    }
+
+    get minX() { return this.bounds(this.args.min, this.args.max)[0]; }
+    get maxX() { return this.bounds(this.args.min, this.args.max)[1]; }
+    get minY() { return this.bounds(this.args.min2, this.args.max2)[0]; }
+    get maxY() { return this.bounds(this.args.min2, this.args.max2)[1]; }
+
     get rangeX() {
-        return this.args.max - this.args.min;
+        return this.maxX - this.minX;
     }
 
     get rangeY() {
-        return this.args.max2 - this.args.min2;
+        return this.maxY - this.minY;
     }
 
     get rangeXIsBigger() {
@@ -375,10 +398,10 @@ export default class CanvasPoint2dComponent extends ControlComponent {
         var value = parseFloat(event.srcElement.value);
 
         if (this.args.onInput && !this.args.readOnly) {
-            if (value < this.args.min) {
-                value = this.args.min;
-            } else if (value > this.args.max) {
-                value = this.args.max;
+            if (value < this.minX) {
+                value = this.minX;
+            } else if (value > this.maxX) {
+                value = this.maxX;
             }
         
             this.args.onInput(value);
@@ -391,10 +414,10 @@ export default class CanvasPoint2dComponent extends ControlComponent {
         var value = parseFloat(event.srcElement.value);
 
         if (this.args.onInput2 && !this.args.readOnly) {
-            if (value < this.args.min2) {
-                value = this.args.min2;
-            } else if (value > this.args.max2) {
-                value = this.args.max2;
+            if (value < this.minY) {
+                value = this.minY;
+            } else if (value > this.maxY) {
+                value = this.maxY;
             }
         
             this.args.onInput2(value);

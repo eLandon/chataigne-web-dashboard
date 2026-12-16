@@ -2,11 +2,40 @@ import ControlComponent from './control';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 
+// Height of the sliders row when the canvas is unfolded (Chataigne: font + 4)
+const P2D_ROW_HEIGHT = 20;
+
 export default class Point2DControlComponent extends ControlComponent {
-  @tracked displayCanvas = false
+  // Chataigne's DoubleSliderUI can unfold a 2D canvas under the two sliders
+  // (the parameter's extended editor). Chataigne does not send whether it is
+  // unfolded, so the canvas starts unfolded when the item is tall enough for
+  // it, and the triangle button toggles it locally.
+  @tracked _displayCanvas = null
+
+  get displayCanvas() {
+    if (this._displayCanvas !== null) return this._displayCanvas;
+    if (!this.settings.displayLayout) return false;
+    return this.args.control.height >= 3 * P2D_ROW_HEIGHT;
+  }
+
+  set displayCanvas(value) {
+    this._displayCanvas = value;
+  }
+
+  get canToggleCanvas() {
+    return this.args.control.hasAllRanges;
+  }
 
   get showCanvas() {
-    return this.displayCanvas && !this.settings.displayLayout;
+    return this.displayCanvas && this.canToggleCanvas && !this.settings.displayLayout;
+  }
+
+  get showLayoutCanvas() {
+    return this.displayCanvas && this.canToggleCanvas && this.settings.displayLayout;
+  }
+
+  get extendedCanvasHeight() {
+    return Math.max(0, this.args.control.height - P2D_ROW_HEIGHT - 2);
   }
 
   get showLabel() {
@@ -99,18 +128,18 @@ export default class Point2DControlComponent extends ControlComponent {
   
   get fgColorRgba() {
     if (this.args.control.fgColor) return this.args.control.fgColorRgba;
-    if (this.args.control.readOnly) return "#18b5ef";
-    return "#7eb357";
+    if (this.args.control.readOnly) return "var(--cwd-feedback-fill)";
+    return "var(--cwd-active)";
   }
 
   get bgColorRgba() {
     if (this.args.control.bgColor) return this.args.control.bgColorRgba;
-    return "#222222";
+    return "var(--cwd-control-background)";
   }
 
   get borderColorRgba() {
     if (this.args.control.borderColor) return this.args.control.borderColorRgba;
-    return "#383838";
+    return "var(--cwd-container-border)";
   }
   
 }

@@ -1,21 +1,62 @@
-$background: #0d0d0d;
-$container-background: #1a1a1a;
-$container-border: #383838;
-$control-background: #222222;
-$canvas-background: #222222;
-$font: #d1d1d1;
-$radius: 2px;
-$active: #7eb357;
-$not-active: #303030;
-$bool: #1abc9c;
-$bool-readOnly: #1a87bc;
-$selected: #ff922f;
+// Colours, font, corners and effects go through CSS variables (--cwd- prefix).
+// The values below reproduce the original / Chataigne look; theme.css, loaded
+// after this stylesheet, can override them without rebuilding. A setting made
+// on an item in Chataigne (background, foreground, text colour...) still wins.
+:root {
+    --cwd-background: #0d0d0d;
+    --cwd-container-background: #1a1a1a;
+    --cwd-container-border: #383838;
+    --cwd-control-background: #222222;
+    --cwd-canvas-background: #222222;
+    --cwd-text: #d1d1d1;
+    --cwd-label: #dadada;
+    --cwd-radius: 2px;
+    --cwd-active: #7eb357;
+    --cwd-not-active: #303030;
+    --cwd-bool: #1abc9c;
+    --cwd-bool-readonly: #1a87bc;
+    --cwd-error: #ff4700;
+
+    // Chataigne colours (juce_organicui/ui/Style.h)
+    --cwd-highlight: #ff922f;          // HIGHLIGHT_COLOR: selected option, active button
+    --cwd-feedback: #18b5ef;           // FEEDBACK_COLOR: read-only values
+    --cwd-feedback-fill: #18b5ef;      // read-only slider fill
+    --cwd-feedback-text: #9ecdff;      // read-only slider text
+    --cwd-bool-readonly-off: #4c667a;  // read-only checkbox, off
+    --cwd-button-color: #666666;       // NORMAL_COLOR: idle button
+    --cwd-enum-bg: #2b2b2b;            // BG_COLOR.brighter(.1): enum options
+    --cwd-enum-text: #cccccc;          // TEXT_COLOR
+    --cwd-button-text-active: #cccccc; // active button text
+    --cwd-value-background: #222222;   // text value background (Opaque Background)
+
+    // button relief (Chataigne's radial gradient); "none" for flat
+    --cwd-button-overlay: radial-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.33));
+    --cwd-button-radius: 4px;
+    --cwd-button-border: rgba(0, 0, 0, 0.35);
+
+    --cwd-font-family: Arial, sans-serif;
+    --cwd-comment-font-family: Verdana, sans-serif;
+    --cwd-dashboard-shadow: 0px 0px 10px #191919;
+}
+
+$background: var(--cwd-background);
+$container-background: var(--cwd-container-background);
+$container-border: var(--cwd-container-border);
+$control-background: var(--cwd-control-background);
+$canvas-background: var(--cwd-canvas-background);
+$font: var(--cwd-text);
+$radius: var(--cwd-radius);
+$active: var(--cwd-active);
+$not-active: var(--cwd-not-active);
+$bool: var(--cwd-bool);
+$bool-readOnly: var(--cwd-bool-readonly);
+$selected: var(--cwd-highlight);
 $control-height: 1.2em;
 $button-background: radial-gradient(#656565, #444444);
 $button-background-active: radial-gradient(#fa8f2e, #ab621f);
-$error: #ff4700;
-$text-readOnly: #18b5ef;
-$label-color: #dadada;
+$error: var(--cwd-error);
+$text-readOnly: var(--cwd-feedback);
+$label-color: var(--cwd-label);
 
 @import 'input-range.scss';
 @import 'menu.scss';
@@ -37,7 +78,7 @@ html, body {
 body {
     background: $background;
     color: $font;
-    font-family: Arial;
+    font-family: var(--cwd-font-family);
     margin: 0;
 }
 
@@ -157,7 +198,7 @@ h1 {
         .checkbox {
             background-color: none !important;
             background-image: none !important;
-            border: 2px dashed #4c667a;
+            border: 2px dashed var(--cwd-bool-readonly-off);
         }
     }
 
@@ -171,7 +212,7 @@ h1 {
 }
 
 .comment {
-    font-family: Verdana, sans-serif;
+    font-family: var(--cwd-comment-font-family);
     white-space: pre-line;
 }
 
@@ -205,6 +246,36 @@ h1 {
     }
 }
 
+// Boolean buttons and triggers: the colour (--button-color) is computed by
+// the component with Chataigne's rules; the theme sets the relief.
+.boolean-control .main-input button,
+.trigger-control button,
+.boolean-control .main-input button.triggered,
+.trigger-control button.triggered {
+    background-color: var(--button-color, var(--cwd-button-color));
+    background-image: var(--cwd-button-overlay);
+    border: 2px solid var(--cwd-button-border);
+    border-radius: var(--cwd-button-radius);
+    color: var(--button-text, var(--cwd-enum-text)) !important;
+    line-height: 1.15;
+    padding: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.boolean-control .main-input button.triggered,
+.trigger-control button.triggered {
+    color: var(--button-text, var(--cwd-button-text-active)) !important;
+}
+
+.button-label {
+    pointer-events: none;
+}
+
 .dashboard.layout {
     overflow: hidden;
     position: relative;
@@ -213,7 +284,7 @@ h1 {
 
     background: $container-background;
     border-radius: $radius;
-    box-shadow: 0px 0px 10px #191919;
+    box-shadow: var(--cwd-dashboard-shadow);
 
     transform-origin: left top;
     transition: transform 0.3s ease, height 0.3s ease, width 0.3s ease;
@@ -992,7 +1063,7 @@ input[type="range"].no-top-margin {
 }
 
 .range-slider-container.disabled .range-slider-label {
-    color: #9ecdff;
+    color: var(--cwd-feedback-text);
 }
 
 .range-slider-background {
@@ -1449,9 +1520,29 @@ button.increment:disabled, button.decrement:disabled {
 }
 
 
+.enum-bar-option {
+    background: var(--enum-bg, var(--cwd-enum-bg));
+    color: var(--enum-text, var(--cwd-enum-text));
+    white-space: nowrap;
+    line-height: 1.15;
+}
+
+// selected option: Foreground Color, text in the background colour (Chataigne)
 .enum-bar-option.selected {
-    background: $selected;
-    color: $background;
+    background: var(--enum-fg, var(--cwd-highlight));
+    color: var(--enum-bg, var(--cwd-enum-bg));
+}
+
+.enum-bar-container.disabled {
+    cursor: not-allowed;
+
+    .enum-bar-option {
+        cursor: not-allowed;
+    }
+
+    .enum-bar-option.selected {
+        background: var(--enum-fg, var(--cwd-feedback));
+    }
 }
 
 .enum-bar-container.vertical {
@@ -1555,4 +1646,430 @@ button.increment:disabled, button.decrement:disabled {
       timing-function: ease-in;
     }
   }
-  
+
+
+// Opaque Background unchecked in Chataigne: values without background
+.dashboard.layout .control.transparent-bg {
+    input.string-input,
+    input.secondary {
+        background: transparent !important;
+    }
+}
+
+// Item whose target no longer exists in Chataigne
+.ghost-control {
+    background: none !important;
+
+    .ghost-item {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 2px 6px;
+        border: 1px dashed var(--cwd-error);
+        color: var(--cwd-error);
+        font-size: 11px;
+        overflow: hidden;
+    }
+
+    .ghost-icon {
+        font-weight: bold;
+    }
+
+    .ghost-address {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// File parameter: file name, or the image itself
+.file-control {
+    padding: 0;
+
+    .file-input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .file-name {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .file-preview {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+}
+
+.file-control.showLabel .file-input {
+    left: auto;
+    width: 60%;
+    right: 0;
+}
+
+// Container item: the container's parameters, like Chataigne's inspector
+.container-control {
+    padding: 0;
+    overflow: auto;
+
+    .container-item {
+        padding: 4px;
+        font-size: 12px;
+    }
+
+    .container-title {
+        font-weight: bold;
+        padding: 2px 4px 6px;
+        color: var(--cwd-label);
+    }
+
+    .container-group-title {
+        cursor: pointer;
+        padding: 4px;
+        background: var(--cwd-not-active);
+        margin-top: 4px;
+    }
+
+    .container-group-content {
+        padding-left: 10px;
+    }
+
+    .container-param {
+        display: flex;
+        align-items: center;
+        min-height: 24px;
+        margin-top: 2px;
+    }
+
+    .container-label {
+        flex: 0 0 40%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding-right: 6px;
+    }
+
+    .container-param.readOnly .container-label {
+        color: var(--cwd-feedback);
+    }
+
+    .container-value {
+        flex: 1 1 auto;
+        height: 22px;
+        position: relative;
+        min-width: 0;
+
+        select, .container-text {
+            width: 100%;
+            height: 100%;
+        }
+
+        .container-text {
+            background: var(--cwd-value-background);
+            color: var(--cwd-text);
+            border: none;
+            padding: 0 4px;
+        }
+
+        .range-slider-container {
+            height: 100%;
+            background: var(--cwd-value-background);
+        }
+    }
+
+    .container-trigger {
+        width: 100%;
+        height: 24px;
+        color: var(--cwd-enum-text);
+        background-color: var(--cwd-button-color);
+        background-image: var(--cwd-button-overlay);
+        border-radius: var(--cwd-button-radius);
+    }
+
+    .container-bool {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 2px solid var(--cwd-bool);
+        border-radius: var(--cwd-radius);
+        background: none;
+    }
+
+    .container-bool.on {
+        background: var(--cwd-bool);
+    }
+
+    .container-color {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: var(--cwd-radius);
+    }
+}
+
+// Chataigne's comment editor has a small inner margin
+.dashboard.layout .comment {
+    padding: 2px 4px;
+}
+
+// Float shown as a value label (Text / Time styles, or the parameter's own
+// label, stepper or time UI): no slider, like Chataigne
+.dashboard.layout .float-control.text-ui {
+    .main-input {
+        display: none;
+    }
+
+    .secondary-container {
+        display: flex;
+        align-items: center;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        float: none;
+        background: var(--cwd-value-background);
+    }
+
+    .text-ui-label {
+        flex: 0 1 auto;
+        padding-left: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--cwd-label);
+    }
+
+    input.secondary {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+        height: 100%;
+        margin: 0;
+        padding: 0 8px;
+        text-align: center;
+        font-size: 1em;
+        font-weight: normal;
+        background: var(--cwd-value-background);
+    }
+}
+
+// Point2D, Default style: X and Y sliders side by side, with the triangle that
+// unfolds the 2D canvas underneath (Chataigne's DoubleSliderUI)
+.dashboard.layout .point2d-control:not(.canvas2d) {
+    .p2d-sliders {
+        display: flex;
+        width: 100%;
+        height: 100%;
+
+        .range-slider-container {
+            flex: 1 1 0;
+            width: auto;
+            height: 100%;
+            margin: 0;
+            float: none;
+        }
+
+        .range-slider-container + .range-slider-container {
+            margin-left: 10px;
+        }
+    }
+
+    // label on the left of the sliders, as in Chataigne (not over them)
+    &.showLabel .p2d-sliders {
+        padding-left: 40%;
+    }
+
+    .p2d-canvas-toggle {
+        flex: 0 0 auto;
+        height: 100%;
+        aspect-ratio: 1;
+        max-width: 30px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        pointer-events: auto;
+
+        &::before {
+            content: "";
+            display: block;
+            margin: auto;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 5px 0 5px 8px;
+            border-color: transparent transparent transparent var(--cwd-button-color);
+        }
+
+        &.open::before {
+            border-width: 8px 5px 0 5px;
+            border-color: var(--cwd-button-color) transparent transparent transparent;
+        }
+
+        &:hover::before {
+            filter: brightness(1.4);
+        }
+    }
+
+    &.p2d-extended-open {
+        .label-container {
+            height: 20px;
+        }
+
+        .main-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .p2d-sliders {
+            flex: 0 0 20px;
+            height: 20px;
+        }
+
+        .p2d-extended {
+            flex: 1 1 0;
+            min-height: 0;
+            margin-top: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            .canvas {
+                background: $control-background;
+            }
+        }
+    }
+}
+
+// String value shown as Chataigne's label: wrapped on as many lines as fit,
+// squeezed or ended with "..." otherwise; a click switches to the text field
+.dashboard.layout .string-control {
+    .string-display {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        padding: 2px 6px;
+        box-sizing: border-box;
+        overflow: hidden;
+        background: $control-background;
+        color: var(--cwd-text);
+        cursor: text;
+        pointer-events: auto;
+
+        &.top-left {
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        &.centred {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        &.readOnly {
+            color: var(--cwd-feedback-text);
+            cursor: default;
+        }
+    }
+
+    &.showLabel .string-display {
+        padding-left: 60px;
+    }
+}
+
+// Target parameter (TargetParameterUI)
+.target-ui {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--cwd-text);
+    overflow: hidden;
+
+    .target-button {
+        flex: 0 0 auto;
+        height: 100%;
+        aspect-ratio: 1;
+        box-sizing: border-box;
+        padding: 3px;
+        margin-right: 2px;
+        border-radius: 6px;
+        background: var(--cwd-button-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: var(--cwd-text);
+            stroke-width: 1.5;
+        }
+    }
+
+    &.has-target .target-button {
+        background: var(--cwd-active);
+    }
+
+    &.has-target.readOnly .target-button {
+        background: var(--cwd-feedback);
+    }
+
+    .target-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .target-steps {
+        display: flex;
+        height: 100%;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .target-step {
+        flex: 0 0 80px;
+        width: 80px;
+        height: 100%;
+        margin-right: 2px;
+        box-sizing: border-box;
+        padding: 0 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background: var(--cwd-button-color);
+        border-radius: var(--cwd-button-radius);
+    }
+}

@@ -207,10 +207,12 @@ function getControlHash(item, dashboard, index, fromGroup) {
         "borderColorEnabled": item.borderColorEnabled,
         "borderWidth": item.borderWidth || item.contourThickness,
         "opaqueBackground": item.opaqueBackground,
+        "keepSaturation": item.keepSaturation,
         "customImage": item.customImage,
         "colorMap": getColorMap(item.colorMap, type),
 
         "defaultUI": item.defaultUI,
+        "ghostAddress": item.ghostAddress,
         "style": item.style,
         "readOnly": item.readOnly,
         "isVisible": item.isVisible,
@@ -274,6 +276,20 @@ function getControlHash(item, dashboard, index, fromGroup) {
     }
   }
 
+  if (type == "ghost-control") {
+    data.attributes.ghostAddress = item.ghostAddress;
+  }
+
+  if (type == "container-control") {
+    data.attributes.container = item.container;
+  }
+
+  if (type == "target-control") {
+    data.attributes.showFullAddress = item.showFullAddress;
+    data.attributes.showParentName = item.showParentName;
+    data.attributes.parentLabelLevel = item.parentLabelLevel;
+  }
+
   if (type == "link-control") {
     data.attributes.target = item.target;
     data.attributes.setInClients = item.setInClients;
@@ -296,6 +312,9 @@ function getControlHash(item, dashboard, index, fromGroup) {
 function getControlType(item) {
   let type = item.type;
 
+  // item whose target no longer exists in Chataigne
+  if (item.ghostAddress && !item.controlAddress) return "ghost-control";
+
   switch (type) {
     case "Float": 
       type = "float-control"; break;
@@ -304,8 +323,13 @@ function getControlType(item) {
     case "Boolean": 
       type = "boolean-control"; break;
     case "String":
-    case "File":
       type = "string-control"; break;
+    case "File":
+      type = "file-control"; break;
+    case "Target":
+      type = "target-control"; break;
+    case "DashboardCCItem":
+      type = "container-control"; break;
     case "Trigger":
       type = "trigger-control"; break;
     case "Point2D":

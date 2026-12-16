@@ -9,6 +9,7 @@ export default class WebsocketService extends Service {
     @service('settings') settings
     @service('store') store
     @service router
+    @service('url') urlService
 
     socket = null
     @tracked address = 'ws://' + location.host
@@ -87,6 +88,22 @@ export default class WebsocketService extends Service {
       }
     }
 
+    refreshFileControls(address) {
+        let files = this.store.peekAll('file-control').filter(item => item.controlAddress == address);
+        if (files.length == 0) return;
+
+        fetch(this.urlService.devUrl('/data'))
+            .then(response => response.json())
+            .then(data => {
+                let value = findItemValue(data.items, address);
+                files.forEach(item => {
+                    if (value !== undefined) item.value = value;
+                    item.revision++;
+                });
+            })
+            .catch(() => files.forEach(item => item.revision++));
+    }
+
     sendFeedback(address, value) {
         const data = { 'controlAddress' : address, 'value': value };
         devLog('Sending feedback for ' + address + ': ' + value);
@@ -100,7 +117,14 @@ export default class WebsocketService extends Service {
 
     handleFeedback(payload) {
         devLog('Updating feedback ' + payload.controlAddress + ': ' + payload.value);
-        if (!payload.type) return;
+
+        // values of a container item's children come without a type
+        if (!payload.type) {
+            this.store.peekAll('container-control').forEach(function(item) {
+                item.updateChild(payload.controlAddress, payload.value);
+            });
+            return;
+        }
         
         let type = getControlType(payload.type);
 
@@ -119,6 +143,12 @@ export default class WebsocketService extends Service {
                         item.triggered = true;
                     }
                 });
+                break;
+
+            case 'file-control':
+                // the value sent is the parameter address (for /fileData),
+                // not the file path: reload the path from /data
+                this.refreshFileControls(payload.controlAddress);
                 break;
 
             case 'point2d-control':
@@ -199,51 +229,58 @@ export default class WebsocketService extends Service {
  
     handleUiFeedback(payload) {
         devLog('Updating uiFeedback ' + payload.controlAddress + ': ' + payload.value);
-        
-        if (!payload.targetType) return;
 
         let a = getUiFeedbackName(payload.controlAddress);
         let itemAddress = a.itemAddress;
         let uiParameter = a.uiParameter;
-        let type = getControlType(payload.targetType);
+        // groups send no targetType: look the item up in every type
+        let type = (payload.targetType) ? getControlType(payload.targetType) : null;
+        const store = this.store;
+        const items = {
+            forEach(fn) {
+                let list = (type && type != "control") ? [type] : types;
+                list.forEach(t => store.peekAll(t).forEach(fn));
+            }
+        };
 
         switch(uiParameter) {
             case "viewUIPosition":
-                this.store.peekAll(type).forEach(positionUpdateHandler(payload, itemAddress));
+                items.forEach(positionUpdateHandler(payload, itemAddress));
                 break;
 
             case "viewUISize":
-                this.store.peekAll(type).forEach(sizeUpdateHandler(payload, itemAddress));
+                items.forEach(sizeUpdateHandler(payload, itemAddress));
                 break;
 
             case "textColor":
             case "borderWidth":
             case "textSize":
             case "isVisible":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, uiParameter));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, uiParameter));
                 break;
 
             case "target":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "controlAddress"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "controlAddress"));
                 break;
 
             case "borderColor":
-                if (payload.enabled) {
-                    this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "borderColor"));
+                // group border colours cannot be disabled: no "enabled" field
+                if (payload.enabled !== false) {
+                    items.forEach(flexibleUpdateHandler(payload, itemAddress, "borderColor"));
                 }
-                this.store.peekAll(type).forEach(moreFlexibleUpdateHandler(payload, itemAddress, "borderColorEnabled", "enabled"));
+                items.forEach(moreFlexibleUpdateHandler(payload, itemAddress, "borderColorEnabled", "enabled"));
                 break;
 
             case "customText":
                 if (payload.enabled) {
-                    this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "customText"));
+                    items.forEach(flexibleUpdateHandler(payload, itemAddress, "customText"));
                 }
-                this.store.peekAll(type).forEach(moreFlexibleUpdateHandler(payload, itemAddress, "customTextEnabled", "enabled"));
+                items.forEach(moreFlexibleUpdateHandler(payload, itemAddress, "customTextEnabled", "enabled"));
                 break;
 
             case "customImage":
             case "toggleImage":
-                this.store.peekAll(type).forEach(function(item) {
+                items.forEach(function(item) {
                     if (item.itemControlAddress == itemAddress) {
                         if (payload.value) {
                             item["customImage"] = "/dashboards" + payload.controlAddress + "&" + Date.now();
@@ -255,31 +292,62 @@ export default class WebsocketService extends Service {
                 break;
 
             case "backgroundColor":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "bgColor"));
+                items.forEach(function(item) {
+                    if (item.itemControlAddress == itemAddress) {
+                        if (item.constructor.modelName == "group") item.backgroundColor = payload.value;
+                        else item.bgColor = payload.value;
+                    }
+                });
+                break;
+
+            // comments
+            case "text":
+            case "backgroundAlpha":
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, uiParameter));
+                break;
+
+            case "color":
+            case "itemColor":
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "color"));
+                break;
+
+            // links
+            case "dashboardTarget":
+                items.forEach(function(item) {
+                    if (item.itemControlAddress == itemAddress) {
+                        let v = String(payload.value || "");
+                        item.target = v.substr(v.lastIndexOf("/") + 1);
+                    }
+                });
                 break;
             
             case "foregroundColor":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "fgColor"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "fgColor"));
                 break;
 
             case "readOnly":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "readOnly"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "readOnly"));
+                break;
+
+            case "opaqueBackground":
+            case "keepSaturation":
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, uiParameter));
                 break;
 
             case "customDescription":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "customDescription"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "customDescription"));
                 break;
                 
             case "showValue":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "showValue"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "showValue"));
                 break;
 
             case "showLabel":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "showLabel"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "showLabel"));
                 break;
 
             case "size":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "size"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "size"));
                 break;
 
             case "setInClients":
@@ -288,11 +356,11 @@ export default class WebsocketService extends Service {
                 break;
 
             case "url":
-                this.store.peekAll(type).forEach(flexibleUpdateHandler(payload, itemAddress, "url"));
+                items.forEach(flexibleUpdateHandler(payload, itemAddress, "url"));
                 break;
 
             case "style":
-                this.store.peekAll(type).forEach(function(item) {
+                items.forEach(function(item) {
                     if (item.itemControlAddress == itemAddress) {
                         location.reload();
                     }
@@ -379,7 +447,18 @@ export default class WebsocketService extends Service {
     }
 }
 
-const types = ['float-control', 'integer-control', 'boolean-control', 'enum-control', 'string-control', 'trigger-control', 'point2d-control', 'point3d-control', 'color-control', 'texture', "group", "comment"];
+const types = ['float-control', 'integer-control', 'boolean-control', 'enum-control', 'string-control', 'file-control', 'trigger-control', 'point2d-control', 'point3d-control', 'color-control', 'texture', "group", "comment", "link-control", "iframe-container", "container-control", "ghost-control", "target-control"];
+
+// searches the /data tree (dashboards, groups) for a control's value
+function findItemValue(items, address) {
+    if (!items) return undefined;
+    for (let item of items) {
+        if (item.controlAddress == address && item.value !== undefined) return item.value;
+        let found = findItemValue(item.items, address);
+        if (found !== undefined) return found;
+    }
+    return undefined;
+}
 
 function getUiFeedbackName(address) {
     let lastSlash = address.lastIndexOf("/");
@@ -448,6 +527,14 @@ function getControlType(type) {
         type = "boolean-control"; break;
       case "String":
         type = "string-control"; break;
+      case "File":
+        type = "file-control"; break;
+      case "Target":
+        type = "target-control"; break;
+      case "DashboardLinkItem":
+        type = "link-control"; break;
+      case "DashboardCCItem":
+        type = "container-control"; break;
       case "Trigger":
         type = "trigger-control"; break;
       case "Point2D":

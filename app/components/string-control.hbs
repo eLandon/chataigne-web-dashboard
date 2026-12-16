@@ -4,14 +4,35 @@
 >
     <div class="clear"></div>
     <div class="main-input">
-        <Input 
-            value={{@control.value}} 
-            disabled={{@control.readOnly}}
-            {{on "change" this.input}} 
-            {{on "change" this.update}} 
-            class="string-input"
-            {{ style this.customizeStyles }}
-        />
+        {{#if this.showDisplay }}
+            {{!-- StringParameterUI: a label that wraps or ends with "..."
+                  like drawFittedText; a click edits it, as in Chataigne --}}
+            <div 
+                class="string-display {{ if @control.showLabel "centred" "top-left" }} {{ if @control.readOnly "readOnly" "" }}"
+                {{ style this.customizeStyles }}
+                role="button"
+                tabindex={{ if @control.readOnly "-1" "0" }}
+                {{ on "click" this.startEditing }}
+                {{ on "focus" this.startEditing }}
+            >
+                <span 
+                    class="string-text"
+                    {{ did-insert this.fit }}
+                    {{ did-update this.fit @control.value @control.width @control.height @control.textSize }}
+                >{{ @control.value }}</span>
+            </div>
+        {{else}}
+            <Input 
+                value={{@control.value}} 
+                disabled={{@control.readOnly}}
+                {{on "change" this.input}} 
+                {{on "change" this.update}} 
+                {{on "blur" this.stopEditing}}
+                class="string-input"
+                {{ style this.customizeStyles }}
+                {{ autofocus }}
+            />
+        {{/if}}
     </div>
     {{yield}}
 </ControlContainer>

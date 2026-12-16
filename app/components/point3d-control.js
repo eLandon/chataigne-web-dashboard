@@ -89,13 +89,13 @@ export default class Point2DControlComponent extends ControlComponent {
   
   get fgColorRgba() {
     if (this.args.control.fgColor) return this.args.control.fgColorRgba;
-    if (this.args.control.readOnly) return "#18b5ef";
-    return "#7eb357";
+    if (this.args.control.readOnly) return "var(--cwd-feedback-fill)";
+    return "var(--cwd-active)";
   }
 
   get bgColorRgba() {
       if (this.args.control.bgColor) return this.args.control.bgColorRgba;
-      return "#222222";
+      return "var(--cwd-control-background)";
   }
   
   get showLabel() {
