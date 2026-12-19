@@ -3,7 +3,7 @@
         <button class="menu-close" {{ on "click" this.hideMenu}}><span class="icon-cross"></span> </button>
         <h1>Settings</h1>
         <ul class="settings unselectable">
-            <li class="{{ if this.fullscreen.isEnabled "enabled" "" }}">    
+            <li class="{{ if this.fullscreenService.isEnabled "enabled" "" }}">    
                 <a {{on "click" this.toggleFullscreen}}><span class="icon-enlarge"></span> Fullscreen</a>
             </li>
             <li class="{{ if this.settings.displayLayout "enabled" "" }}">    
@@ -46,7 +46,7 @@
 
 
 <div 
-    class="wrapper-main {{ if this.settings.displayLayout "layout" "responsive" }} {{ if this.loaded "" "preload"}} {{ if this.fullscreen.isEnabled "fullscreen" "" }}" 
+    class="wrapper-main {{ if this.settings.displayLayout "layout" "responsive" }} {{ if this.loaded "" "preload"}} {{ if this.fullscreenService.isEnabled "fullscreen" "" }}" 
     {{did-resize this.onResize debounce=10}} 
     {{did-insert this.onResize}}
     {{did-insert this.removePreload}}

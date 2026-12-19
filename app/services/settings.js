@@ -19,7 +19,10 @@ export default class SettingsService extends Service {
     @tracked osName = ""
     @tracked hideList = false;
     @tracked hideMenu = false;
-    @tracked fit = "";   // "canvas": Canvas Size as the frame; else the items
+    @tracked fit = "";
+    @tracked layoutParam = "";
+    @tracked scaleParam = "";
+    @tracked fullscreenParam = "";   // "canvas": Canvas Size as the frame; else the items
 
     @tracked tabBgColor = [0.18, 0.18, 0.18, 1];
     @tracked tabBgColorSelected = [0.49, 0.7, 0.34, 1];

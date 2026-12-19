@@ -29,8 +29,21 @@ made in Chataigne still take precedence.
 **Page frame**: Chataigne sends its Canvas Size even when it is not enabled,
 and does not say whether it is. By default the page is fitted to the visible
 items; add `fit=canvas` to the URL (e.g. `#/Main?fit=canvas`) to use the
-Canvas Size as the frame, as in Chataigne. Other URL options:
-`disableList=true` and `disableMenu=true` hide the tabs and the menu.
+Canvas Size as the frame, as in Chataigne.
+
+**URL options** (after the dashboard name, e.g. `#/Main?disableMenu=true&fit=canvas`):
+
+| Option | Effect |
+| --- | --- |
+| `disableList=true` | hides the dashboard tabs |
+| `disableMenu=true` | hides the menu button |
+| `fit=canvas` | Canvas Size as the frame (default: the visible items) |
+| `layout=false` | list view instead of Chataigne's layout (menu: Layout) |
+| `scale=false` | layout at its native size, not scaled to the window (menu: Scale Layout) |
+| `fullscreen=true` | full screen on the first touch or click (browsers need a user action) |
+
+`layout` and `scale` apply to that page only; the menu's choice, kept by the
+browser, is unchanged.
 
 **Deployment**: Chataigne serves a `dashboard` folder placed next to the
 `.noisette` file first, before the one in the Documents folder.

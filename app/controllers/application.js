@@ -6,7 +6,7 @@ import { computed } from '@ember/object';
 import { action } from '@ember/object';
 
 export default class ApplicationController extends Controller {
-    queryParams = ['disableMenu', 'disableList', 'fit']
+    queryParams = ['disableMenu', 'disableList', 'fit', 'layout', 'scale', 'fullscreen']
     @tracked disableMenu = false
     @tracked disableList = false
 
@@ -19,9 +19,50 @@ export default class ApplicationController extends Controller {
         this.settings.fit = value || "";
     }
 
+    // layout=true|false and scale=true|false: same as the menu's Layout and
+    // Scale Layout, for this page only (the menu's choice, kept by the
+    // browser, is not changed)
+    get layout() {
+        return this.settings.layoutParam;
+    }
+
+    set layout(value) {
+        this.settings.layoutParam = value || "";
+        if (value == "true" || value == "false") this.settings.displayLayout = (value == "true");
+    }
+
+    get scale() {
+        return this.settings.scaleParam;
+    }
+
+    set scale(value) {
+        this.settings.scaleParam = value || "";
+        if (value == "true" || value == "false") this.settings.scaleLayout = (value == "true");
+    }
+
+    // fullscreen=true: browsers only allow full screen after a user action,
+    // so the page goes full screen on the first touch or click
+    get fullscreen() {
+        return this.settings.fullscreenParam;
+    }
+
+    set fullscreen(value) {
+        this.settings.fullscreenParam = value || "";
+        if (value == "true" && !this.fullscreenArmed) {
+            this.fullscreenArmed = true;
+            let enter = () => {
+                if (!this.fullscreenService.isEnabled) {
+                    this.fullscreenService.enable();
+                    this.onResize();
+                }
+            };
+            document.addEventListener("pointerdown", enter, { once: true, capture: true });
+        }
+    }
+
     @service('chataigne-websocket') socket
     @service('settings') settings
-    @service('fullscreen') fullscreen
+    @service('fullscreen') fullscreenService
     @controller('dashboard') dashboardController
     @tracked loaded = false
 
@@ -56,7 +97,7 @@ export default class ApplicationController extends Controller {
 
     @action
     toggleFullscreen(e) {
-        this.fullscreen.toggle();
+        this.fullscreenService.toggle();
         this.onResize();
 
         e.stopPropagation();
