@@ -10,11 +10,34 @@ export default class DashboardModel extends Model {
 
     @attr('string') name
 
-    @attr('number') width
-    @attr('number') height
+    // Canvas Size sent by Chataigne (sent even when it is not enabled)
+    @attr('number') canvasWidth
+    @attr('number') canvasHeight
+    // visible items' bounding box: [width, height, originX, originY]
+    @attr() itemsBox
+
+    // The page is fitted to the items by default; with fit=canvas in the
+    // URL, the Canvas Size is the frame, as in Chataigne.
+    get fitItems() {
+        return !this.settings.fitCanvas && Array.isArray(this.itemsBox);
+    }
+
+    get width() {
+        return this.fitItems ? this.itemsBox[0] : this.canvasWidth;
+    }
+
+    get height() {
+        return this.fitItems ? this.itemsBox[1] : this.canvasHeight;
+    }
+
     // where Chataigne's (0, 0) falls in the layout
-    @attr('number') originX
-    @attr('number') originY
+    get originX() {
+        return this.fitItems ? this.itemsBox[2] : this.canvasWidth / 2;
+    }
+
+    get originY() {
+        return this.fitItems ? this.itemsBox[3] : this.canvasHeight / 2;
+    }
 
     @attr() bgColor
     @attr('string') bgImage;

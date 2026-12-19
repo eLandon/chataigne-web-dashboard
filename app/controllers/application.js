@@ -6,9 +6,18 @@ import { computed } from '@ember/object';
 import { action } from '@ember/object';
 
 export default class ApplicationController extends Controller {
-    queryParams = ['disableMenu', 'disableList']
+    queryParams = ['disableMenu', 'disableList', 'fit']
     @tracked disableMenu = false
     @tracked disableList = false
+
+    // fit=canvas: the Canvas Size is the frame (default: the visible items)
+    get fit() {
+        return this.settings.fit;
+    }
+
+    set fit(value) {
+        this.settings.fit = value || "";
+    }
 
     @service('chataigne-websocket') socket
     @service('settings') settings

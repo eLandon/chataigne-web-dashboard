@@ -43,10 +43,9 @@ export default class ApplicationSerializer extends Serializer {
               "password": dashboard.password || "",
               "passwordEntered": "",
               "unlockOnce": dashboard.unlockOnce || false,
-              "width": layoutSize(dashboard)[0],
-              "height": layoutSize(dashboard)[1],
-              "originX": layoutSize(dashboard)[2],
-              "originY": layoutSize(dashboard)[3],
+              "canvasWidth": (dashboard.size && dashboard.size[0]) || 1200,
+              "canvasHeight": (dashboard.size && dashboard.size[1]) || 800,
+              "itemsBox": itemsBox(dashboard),
               "bgColor": dashboard.bgColor
             },
             "relationships": {
@@ -311,21 +310,10 @@ function getControlHash(item, dashboard, index, fromGroup) {
 }
 
 
-// Chataigne sends the Canvas Size even when it is not enabled, without
-// saying so. A size other than Chataigne's default (1200x800) is taken as a
-// Canvas Size in use: it is the layout, as in Chataigne (items outside it are
-// cut). With the default size, the layout is the visible items' bounding box,
-// so the page shows them all without empty bands. Returns [width, height,
-// originX, originY], the origin being where Chataigne's (0, 0) falls.
-const DEFAULT_CANVAS = [1200, 800];
-
-function layoutSize(dashboard) {
-  let size = dashboard.size || [0, 0];
-  let cw = size[0] > 0 ? size[0] : DEFAULT_CANVAS[0];
-  let ch = size[1] > 0 ? size[1] : DEFAULT_CANVAS[1];
-  let canvas = [cw, ch, cw / 2, ch / 2];
-  if (cw != DEFAULT_CANVAS[0] || ch != DEFAULT_CANVAS[1]) return canvas;
-
+// Bounding box of the dashboard's visible items, from Chataigne's (0, 0):
+// [width, height, originX, originY], the origin being where (0, 0) falls in
+// the box. Used when the page is fitted to the items (see settings.fitCanvas).
+function itemsBox(dashboard) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   (dashboard.items || []).forEach(function(item) {
     if (!item.position || item.isVisible === false) return;
@@ -335,11 +323,8 @@ function layoutSize(dashboard) {
     minX = Math.min(minX, x); minY = Math.min(minY, y);
     maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h);
   });
-  if (minX == Infinity) return canvas;
-
-  let w = Math.max(1, Math.ceil(maxX - minX));
-  let h = Math.max(1, Math.ceil(maxY - minY));
-  return [w, h, -minX, -minY];
+  if (minX == Infinity) return null;
+  return [Math.max(1, Math.ceil(maxX - minX)), Math.max(1, Math.ceil(maxY - minY)), -minX, -minY];
 }
 
 function getControlType(item) {

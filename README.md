@@ -26,6 +26,12 @@ the main stylesheet and can be edited without rebuilding. It overrides the
 `--cwd-*` variables declared at the top of `app/styles/app.scss`. Item settings
 made in Chataigne still take precedence.
 
+**Page frame**: Chataigne sends its Canvas Size even when it is not enabled,
+and does not say whether it is. By default the page is fitted to the visible
+items; add `fit=canvas` to the URL (e.g. `#/Main?fit=canvas`) to use the
+Canvas Size as the frame, as in Chataigne. Other URL options:
+`disableList=true` and `disableMenu=true` hide the tabs and the menu.
+
 **Deployment**: Chataigne serves a `dashboard` folder placed next to the
 `.noisette` file first, before the one in the Documents folder.
 
