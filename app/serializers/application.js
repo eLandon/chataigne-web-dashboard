@@ -43,8 +43,8 @@ export default class ApplicationSerializer extends Serializer {
               "password": dashboard.password || "",
               "passwordEntered": "",
               "unlockOnce": dashboard.unlockOnce || false,
-              "width": dashboard.size[0],
-              "height": dashboard.size[1],
+              "width": layoutSize(dashboard)[0],
+              "height": layoutSize(dashboard)[1],
               "bgColor": dashboard.bgColor
             },
             "relationships": {
@@ -308,6 +308,29 @@ function getControlHash(item, dashboard, index, fromGroup) {
   return { data: data, included: [] };
 }
 
+
+// Chataigne sends the Canvas Size even when it is not enabled (then it is
+// only a default, 1200x800). Items are positioned from the canvas centre, so
+// the layout is widened, symmetrically, to every item that lies outside it:
+// the page then scales to show the whole dashboard.
+function layoutSize(dashboard) {
+  let size = dashboard.size || [0, 0];
+  let halfW = Math.max(0, (size[0] || 0) / 2);
+  let halfH = Math.max(0, (size[1] || 0) / 2);
+
+  (dashboard.items || []).forEach(function(item) {
+    if (!item.position || item.isVisible === false) return;
+    let x = item.position[0], y = item.position[1];
+    let w = 0, h = 0;
+    if (Array.isArray(item.size)) { w = item.size[0] || 0; h = item.size[1] || 0; }
+    halfW = Math.max(halfW, Math.abs(x), Math.abs(x + w));
+    halfH = Math.max(halfH, Math.abs(y), Math.abs(y + h));
+  });
+
+  if (halfW == 0) halfW = 600;
+  if (halfH == 0) halfH = 400;
+  return [Math.ceil(halfW * 2), Math.ceil(halfH * 2)];
+}
 
 function getControlType(item) {
   let type = item.type;

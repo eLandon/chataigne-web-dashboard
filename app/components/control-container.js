@@ -62,7 +62,7 @@ export default class ControlContainerComponent extends Component {
     if (control.textColor) {
       textColor = control.textColorRgba;
     } else if (control.readOnly) {
-      textColor = "var(--cwd-feedback)";
+      textColor = "var(--cwd-readonly-text)";
     }
 
     if (!this.settings.displayLayout) {

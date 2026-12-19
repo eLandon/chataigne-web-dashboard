@@ -2,12 +2,14 @@
     @control={{@control}}
     @showLabel={{ false }}
 >
-    <div class="container-item">
+    <div class="container-item" {{ style this.layoutStyle }}>
         {{#if @control.root }}
             <div class="container-title">{{ @control.root.name }}</div>
-            {{#each @control.root.children as |node| }}
-                <ContainerNode @node={{ node }} @readOnly={{ @control.readOnly }} />
-            {{/each}}
+            <div class="container-columns">
+                {{#each @control.root.children as |node| }}
+                    <ContainerNode @node={{ node }} @readOnly={{ @control.readOnly }} />
+                {{/each}}
+            </div>
         {{/if}}
     </div>
     {{yield}}

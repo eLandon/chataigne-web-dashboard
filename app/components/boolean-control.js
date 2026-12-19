@@ -94,8 +94,8 @@ export default class BooleanControlComponent extends ControlComponent {
       // feedback when read-only); off = Background Color (else grey).
       let color;
       if (control.value) {
-        if (control.readOnly) color = "var(--cwd-feedback)";
-        else color = control.fgColor ? control.fgColorRgba : "var(--cwd-highlight)";
+        if (control.fgColor) color = control.fgColorRgba;
+        else color = control.readOnly ? "var(--cwd-feedback)" : "var(--cwd-highlight)";
       } else {
         color = control.bgColor ? control.bgColorRgba : "var(--cwd-button-color)";
       }

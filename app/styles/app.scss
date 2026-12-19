@@ -22,6 +22,7 @@
     --cwd-feedback: #18b5ef;           // FEEDBACK_COLOR: read-only values
     --cwd-feedback-fill: #18b5ef;      // read-only slider fill
     --cwd-feedback-text: #9ecdff;      // read-only slider text
+    --cwd-readonly-text: var(--cwd-feedback); // read-only labels and values
     --cwd-bool-readonly-off: #4c667a;  // read-only checkbox, off
     --cwd-button-color: #666666;       // NORMAL_COLOR: idle button
     --cwd-enum-bg: #2b2b2b;            // BG_COLOR.brighter(.1): enum options
@@ -55,7 +56,7 @@ $control-height: 1.2em;
 $button-background: radial-gradient(#656565, #444444);
 $button-background-active: radial-gradient(#fa8f2e, #ab621f);
 $error: var(--cwd-error);
-$text-readOnly: var(--cwd-feedback);
+$text-readOnly: var(--cwd-readonly-text);
 $label-color: var(--cwd-label);
 
 @import 'input-range.scss';
@@ -1726,38 +1727,67 @@ button.increment:disabled, button.decrement:disabled {
     right: 0;
 }
 
-// Container item: the container's parameters, like Chataigne's inspector
+// Container item: the container's parameters, like Chataigne's inspector.
+// Row height, font size and columns come from the item's size (--cc-*), so
+// the parameters fill the box without spilling out of it.
 .container-control {
     padding: 0;
-    overflow: auto;
+    overflow: hidden;
 
     .container-item {
+        box-sizing: border-box;
+        height: 100%;
         padding: 4px;
-        font-size: 12px;
+        font-size: var(--cc-font, 12px);
+        display: flex;
+        flex-direction: column;
     }
 
     .container-title {
+        flex: 0 0 auto;
+        height: calc(var(--cc-row, 24px) * 1.4);
+        line-height: calc(var(--cc-row, 24px) * 1.4);
         font-weight: bold;
-        padding: 2px 4px 6px;
+        padding: 0 4px;
         color: var(--cwd-label);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .container-columns {
+        flex: 1 1 auto;
+        min-height: 0;
+        column-count: var(--cc-columns, 1);
+        column-gap: 10px;
+        column-fill: auto;
+        overflow: hidden;
     }
 
     .container-group-title {
         cursor: pointer;
-        padding: 4px;
+        box-sizing: border-box;
+        height: var(--cc-row, 24px);
+        line-height: var(--cc-row, 24px);
+        padding: 0 4px;
         background: var(--cwd-not-active);
-        margin-top: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        break-inside: avoid;
     }
 
     .container-group-content {
-        padding-left: 10px;
+        padding-left: 8px;
     }
 
     .container-param {
         display: flex;
         align-items: center;
-        min-height: 24px;
-        margin-top: 2px;
+        box-sizing: border-box;
+        height: var(--cc-row, 24px);
+        padding: 1px 0;
+        break-inside: avoid;
     }
 
     .container-label {
@@ -1769,18 +1799,22 @@ button.increment:disabled, button.decrement:disabled {
     }
 
     .container-param.readOnly .container-label {
-        color: var(--cwd-feedback);
+        color: var(--cwd-readonly-text);
     }
 
     .container-value {
         flex: 1 1 auto;
-        height: 22px;
+        height: 100%;
         position: relative;
         min-width: 0;
+        display: flex;
+        align-items: center;
 
         select, .container-text {
             width: 100%;
             height: 100%;
+            font-size: inherit;
+            box-sizing: border-box;
         }
 
         .container-text {
@@ -1791,14 +1825,22 @@ button.increment:disabled, button.decrement:disabled {
         }
 
         .range-slider-container {
+            width: 100%;
             height: 100%;
+            margin: 0;
             background: var(--cwd-value-background);
+        }
+
+        .range-slider-label {
+            font-size: inherit;
         }
     }
 
     .container-trigger {
         width: 100%;
-        height: 24px;
+        height: 100%;
+        padding: 0;
+        font-size: inherit;
         color: var(--cwd-enum-text);
         background-color: var(--cwd-button-color);
         background-image: var(--cwd-button-overlay);
@@ -1806,8 +1848,8 @@ button.increment:disabled, button.decrement:disabled {
     }
 
     .container-bool {
-        width: 22px;
-        height: 22px;
+        height: 100%;
+        aspect-ratio: 1;
         padding: 0;
         border: 2px solid var(--cwd-bool);
         border-radius: var(--cwd-radius);
@@ -1991,7 +2033,7 @@ button.increment:disabled, button.decrement:disabled {
         }
 
         &.readOnly {
-            color: var(--cwd-feedback-text);
+            color: var(--cwd-readonly-text);
             cursor: default;
         }
     }
@@ -2037,7 +2079,7 @@ button.increment:disabled, button.decrement:disabled {
     }
 
     &.has-target.readOnly .target-button {
-        background: var(--cwd-feedback);
+        background: var(--cwd-feedback-fill);
     }
 
     .target-label {
