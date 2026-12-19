@@ -20,6 +20,7 @@ export default class SettingsService extends Service {
     @tracked hideList = false;
     @tracked hideMenu = false;
     @tracked fit = "";
+    @tracked pollInterval = 1000;   // ms, re-read of grouped items; 0 = off
     @tracked layoutParam = "";
     @tracked scaleParam = "";
     @tracked fullscreenParam = "";   // "canvas": Canvas Size as the frame; else the items

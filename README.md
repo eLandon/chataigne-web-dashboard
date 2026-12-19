@@ -41,9 +41,18 @@ Canvas Size as the frame, as in Chataigne.
 | `layout=false` | list view instead of Chataigne's layout (menu: Layout) |
 | `scale=false` | layout at its native size, not scaled to the window (menu: Scale Layout) |
 | `fullscreen=true` | full screen on the first touch or click (browsers need a user action) |
+| `poll=<ms>` | re-read interval for items inside groups (default 1000, `poll=0` turns it off) |
 
 `layout` and `scale` apply to that page only; the menu's choice, kept by the
 browser, is unchanged.
+
+**Items inside groups (workaround)**: Chataigne 1.10.5 sends value feedback
+only for a dashboard's top-level items; a group does not relay its items'
+feedback. To keep grouped items live, the web dashboard re-reads `/data` every
+second, only when some parameter is shown inside a group and nowhere at top
+level, and updates those items. Remove this re-read (`scheduleGroupRefresh` in
+`app/services/chataigne-websocket.js`) and go back to direct feedback once
+Chataigne relays group feedback.
 
 **Deployment**: Chataigne serves a `dashboard` folder placed next to the
 `.noisette` file first, before the one in the Documents folder.

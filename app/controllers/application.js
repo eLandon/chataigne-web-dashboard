@@ -6,7 +6,7 @@ import { computed } from '@ember/object';
 import { action } from '@ember/object';
 
 export default class ApplicationController extends Controller {
-    queryParams = ['disableMenu', 'disableList', 'fit', 'layout', 'scale', 'fullscreen']
+    queryParams = ['disableMenu', 'disableList', 'fit', 'layout', 'scale', 'fullscreen', 'poll']
     @tracked disableMenu = false
     @tracked disableList = false
 
@@ -17,6 +17,17 @@ export default class ApplicationController extends Controller {
 
     set fit(value) {
         this.settings.fit = value || "";
+    }
+
+    // poll=<ms>: how often items inside groups are re-read (0: never)
+    get poll() {
+        return this.pollParam || "";
+    }
+
+    set poll(value) {
+        this.pollParam = value || "";
+        let ms = parseInt(value);
+        if (!isNaN(ms) && ms >= 0) this.settings.pollInterval = (ms > 0 && ms < 200) ? 200 : ms;
     }
 
     // layout=true|false and scale=true|false: same as the menu's Layout and

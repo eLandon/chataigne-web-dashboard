@@ -30,6 +30,75 @@ export default class WebsocketService extends Service {
         socket.on('message', this.handleMessage, this);
     
         this.set('socket', socket);
+
+        this.scheduleGroupRefresh();
+    }
+
+    // WORKAROUND for Chataigne 1.10.5: a group does not relay its items'
+    // value feedback, so items inside a group are never updated by Chataigne.
+    // The page re-reads /data every settings.pollInterval ms (URL: poll=<ms>,
+    // poll=0 to turn it off), only when some parameter is shown inside a
+    // group and nowhere outside one. Remove once Chataigne relays it.
+    scheduleGroupRefresh() {
+        let delay = this.settings.pollInterval > 0 ? this.settings.pollInterval : 1000;
+        this.groupRefreshTimer = setTimeout(() => {
+            this.refreshGroupedItems();
+            this.scheduleGroupRefresh();
+        }, delay);
+    }
+
+    willDestroy() {
+        clearTimeout(this.groupRefreshTimer);
+        super.willDestroy(...arguments);
+    }
+
+    // addresses shown only inside groups, and grouped container items
+    groupedTargets() {
+        let inside = new Set(), outside = new Set(), containers = new Set();
+        types.forEach((type) => {
+            this.store.peekAll(type).forEach((item) => {
+                if (type == 'container-control') {
+                    if (item.inGroup) containers.add(item.itemControlAddress);
+                    return;
+                }
+                if (!item.controlAddress) return;
+                (item.inGroup ? inside : outside).add(item.controlAddress);
+            });
+        });
+        outside.forEach((a) => inside.delete(a));
+        return { addresses: inside, containers };
+    }
+
+    refreshGroupedItems() {
+        if (this.settings.pollInterval == 0 || !this.isConnected || this.refreshingGroups) return;
+
+        let { addresses, containers } = this.groupedTargets();
+        if (addresses.size == 0 && containers.size == 0) return;
+
+        this.refreshingGroups = true;
+        fetch(this.urlService.devUrl('/data'))
+            .then(response => response.json())
+            .then(data => {
+                let apply = (address, value) => {
+                    if (value !== undefined && value !== null) this.updateLocalItems(address, value);
+                };
+                let walkContainer = (node) => {
+                    if (!node) return;
+                    if (node.type != 'container' && node.controlAddress) apply(node.controlAddress, node.value);
+                    let children = node.children;
+                    if (children) Object.values(children).forEach(walkContainer);
+                };
+                let walk = (items) => {
+                    (items || []).forEach((item) => {
+                        if (item.controlAddress && addresses.has(item.controlAddress)) apply(item.controlAddress, item.value);
+                        if (item.container && containers.has(item.itemControlAddress)) walkContainer(item.container);
+                        walk(item.items);
+                    });
+                };
+                walk(data.items);
+            })
+            .catch(() => {})
+            .finally(() => { this.refreshingGroups = false; });
     }
 
     devAddress() {
@@ -111,9 +180,11 @@ export default class WebsocketService extends Service {
         this.updateLocalItems(address, value);
     }
 
-    // Chataigne sends a value change to every client except the one it came
-    // from, so the other items of this page showing the same parameter are
-    // updated here.
+    // The other items of this page showing the same parameter are updated
+    // at once, without waiting for Chataigne's feedback. Chataigne 1.10.5
+    // sends no value feedback at all for items inside a group (the group does
+    // not relay its items' feedback to the dashboard), so for those this is
+    // the only update.
     updateLocalItems(address, value) {
         types.forEach((type) => {
             this.store.peekAll(type).forEach(function(item) {
