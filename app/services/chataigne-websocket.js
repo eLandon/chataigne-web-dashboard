@@ -108,6 +108,45 @@ export default class WebsocketService extends Service {
         const data = { 'controlAddress' : address, 'value': value };
         devLog('Sending feedback for ' + address + ': ' + value);
         this.socket.send(JSON.stringify(data));
+        this.updateLocalItems(address, value);
+    }
+
+    // Chataigne sends a value change to every client except the one it came
+    // from, so the other items of this page showing the same parameter are
+    // updated here.
+    updateLocalItems(address, value) {
+        types.forEach((type) => {
+            this.store.peekAll(type).forEach(function(item) {
+                if (type == 'container-control') {
+                    item.updateChild(address, value);
+                    return;
+                }
+                if (item.controlAddress != address || item.isEditing) return;
+
+                switch (type) {
+                    case 'trigger-control':
+                    case 'file-control':
+                    case 'texture':
+                    case 'link-control':
+                    case 'iframe-container':
+                    case 'ghost-control':
+                    case 'group':
+                    case 'comment':
+                        break;
+                    case 'point2d-control':
+                        if (Array.isArray(value)) { item.value = value[0]; item.value2 = value[1]; }
+                        break;
+                    case 'point3d-control':
+                        if (Array.isArray(value)) { item.value = value[0]; item.value2 = value[1]; item.value3 = value[2]; }
+                        break;
+                    case 'color-control':
+                        if (Array.isArray(value)) { item.red = value[0]; item.green = value[1]; item.blue = value[2]; item.alpha = value[3]; }
+                        break;
+                    default:
+                        if (item.value !== value) item.value = value;
+                }
+            });
+        });
     }
 
     send(data) {
