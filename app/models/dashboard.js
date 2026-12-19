@@ -12,6 +12,9 @@ export default class DashboardModel extends Model {
 
     @attr('number') width
     @attr('number') height
+    // where Chataigne's (0, 0) falls in the layout
+    @attr('number') originX
+    @attr('number') originY
 
     @attr() bgColor
     @attr('string') bgImage;

@@ -41,8 +41,12 @@ export default class DashboardComponent extends Component {
     get backgroundStyle() {
         if (this.settings.displayLayout && this.args.dashboard.bgImage && this.args.dashboard.bgImageHeight) {
 
-            let marginTop = (this.args.dashboard.height - (this.args.dashboard.bgImageHeight * this.args.dashboard.bgImageScale)) / 2;
-            let marginLeft = (this.args.dashboard.width - (this.args.dashboard.bgImageWidth * this.args.dashboard.bgImageScale)) / 2;
+            // the image is centred on Chataigne's (0, 0)
+            let d = this.args.dashboard;
+            let originX = (d.originX == undefined) ? d.width / 2 : d.originX;
+            let originY = (d.originY == undefined) ? d.height / 2 : d.originY;
+            let marginTop = originY - (d.bgImageHeight * d.bgImageScale) / 2;
+            let marginLeft = originX - (d.bgImageWidth * d.bgImageScale) / 2;
             
             return {
                 width: this.args.dashboard.bgImageWidth + "px",

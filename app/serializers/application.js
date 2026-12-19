@@ -45,6 +45,8 @@ export default class ApplicationSerializer extends Serializer {
               "unlockOnce": dashboard.unlockOnce || false,
               "width": layoutSize(dashboard)[0],
               "height": layoutSize(dashboard)[1],
+              "originX": layoutSize(dashboard)[2],
+              "originY": layoutSize(dashboard)[3],
               "bgColor": dashboard.bgColor
             },
             "relationships": {
@@ -309,27 +311,35 @@ function getControlHash(item, dashboard, index, fromGroup) {
 }
 
 
-// Chataigne sends the Canvas Size even when it is not enabled (then it is
-// only a default, 1200x800). Items are positioned from the canvas centre, so
-// the layout is widened, symmetrically, to every item that lies outside it:
-// the page then scales to show the whole dashboard.
+// Chataigne sends the Canvas Size even when it is not enabled, without
+// saying so. A size other than Chataigne's default (1200x800) is taken as a
+// Canvas Size in use: it is the layout, as in Chataigne (items outside it are
+// cut). With the default size, the layout is the visible items' bounding box,
+// so the page shows them all without empty bands. Returns [width, height,
+// originX, originY], the origin being where Chataigne's (0, 0) falls.
+const DEFAULT_CANVAS = [1200, 800];
+
 function layoutSize(dashboard) {
   let size = dashboard.size || [0, 0];
-  let halfW = Math.max(0, (size[0] || 0) / 2);
-  let halfH = Math.max(0, (size[1] || 0) / 2);
+  let cw = size[0] > 0 ? size[0] : DEFAULT_CANVAS[0];
+  let ch = size[1] > 0 ? size[1] : DEFAULT_CANVAS[1];
+  let canvas = [cw, ch, cw / 2, ch / 2];
+  if (cw != DEFAULT_CANVAS[0] || ch != DEFAULT_CANVAS[1]) return canvas;
 
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   (dashboard.items || []).forEach(function(item) {
     if (!item.position || item.isVisible === false) return;
     let x = item.position[0], y = item.position[1];
     let w = 0, h = 0;
     if (Array.isArray(item.size)) { w = item.size[0] || 0; h = item.size[1] || 0; }
-    halfW = Math.max(halfW, Math.abs(x), Math.abs(x + w));
-    halfH = Math.max(halfH, Math.abs(y), Math.abs(y + h));
+    minX = Math.min(minX, x); minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h);
   });
+  if (minX == Infinity) return canvas;
 
-  if (halfW == 0) halfW = 600;
-  if (halfH == 0) halfH = 400;
-  return [Math.ceil(halfW * 2), Math.ceil(halfH * 2)];
+  let w = Math.max(1, Math.ceil(maxX - minX));
+  let h = Math.max(1, Math.ceil(maxY - minY));
+  return [w, h, -minX, -minY];
 }
 
 function getControlType(item) {

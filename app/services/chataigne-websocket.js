@@ -217,7 +217,14 @@ export default class WebsocketService extends Service {
                 break;
 
             case "canvasSize":
-                this.store.peekAll("dashboard").forEach(sizeUpdateHandler(payload, itemAddress));
+                // a changed Canvas Size is in use: it becomes the layout
+                this.store.peekAll("dashboard").forEach(function(dashboard) {
+                    if (dashboard.itemControlAddress != itemAddress) return;
+                    dashboard.width = payload.value[0];
+                    dashboard.height = payload.value[1];
+                    dashboard.originX = payload.value[0] / 2;
+                    dashboard.originY = payload.value[1] / 2;
+                });
                 break;
 
             case "backgroundColor":

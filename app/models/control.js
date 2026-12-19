@@ -49,16 +49,26 @@ export default class ControlModel extends Model {
         return (this.customTextEnabled) ? this.customText : this.labelRaw
     }
 
+    get dashboardOriginX() {
+        let origin = this.get("dashboard.originX");
+        return (origin == undefined) ? this.get("dashboard.width") / 2 : origin;
+    }
+
+    get dashboardOriginY() {
+        let origin = this.get("dashboard.originY");
+        return (origin == undefined) ? this.get("dashboard.height") / 2 : origin;
+    }
+
     get positionX() {
         let value = this.nativePositionX;
-        if (!this.inGroup) value = value + (this.get("dashboard.width") / 2);
+        if (!this.inGroup) value = value + this.dashboardOriginX;
 
         return value;
     }
 
     get positionY() {
         let value = this.nativePositionY;        
-        if (!this.inGroup) value = value + (this.get("dashboard.height") / 2);
+        if (!this.inGroup) value = value + this.dashboardOriginY;
 
         return value;
     }
