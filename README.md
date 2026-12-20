@@ -31,20 +31,24 @@ and does not say whether it is. By default the page is fitted to the visible
 items; add `fit=canvas` to the URL (e.g. `#/Main?fit=canvas`) to use the
 Canvas Size as the frame, as in Chataigne.
 
-**URL options** (after the dashboard name, e.g. `#/Main?disableMenu=true&fit=canvas`):
+**Display options**: each option is in the menu and in the URL (after the
+dashboard name, e.g. `#/Main?hideMenu=true&fit=canvas`). The menu's choice is
+kept by the browser; the URL's applies to that page only, is never stored and
+wins over the menu (the menu marks it `URL`). Clicking the option in the menu
+stores the new choice and drops it from the URL. Every URL option also takes
+the opposite value (`false`, `items`) to override a stored choice.
 
-| Option | Effect |
-| --- | --- |
-| `disableList=true` | hides the dashboard tabs |
-| `disableMenu=true` | hides the menu button |
-| `fit=canvas` | Canvas Size as the frame (default: the visible items) |
-| `layout=false` | list view instead of Chataigne's layout (menu: Layout) |
-| `scale=false` | layout at its native size, not scaled to the window (menu: Scale Layout) |
-| `fullscreen=true` | full screen on the first touch or click (browsers need a user action) |
-| `poll=<ms>` | re-read interval for items inside groups (default 1000, `poll=0` turns it off) |
+| Menu | URL | Effect |
+| --- | --- | --- |
+| Fullscreen | `fullscreen=true` | full screen; when kept or given by the URL, on the first touch or click (browsers need a user action). Leaving full screen forgets the menu's choice |
+| Layout | `layout=false` | list view instead of Chataigne's layout |
+| Scale Layout | `scaleLayout=false` | layout at its native size, not scaled to the window |
+| Canvas Size Frame | `fit=canvas` | Canvas Size as the frame (default `items`: the visible items) |
+| Hide Dashboard List | `hideList=true` | hides the dashboard tabs |
+| Hide Menu | `hideMenu=true` | hides the menu button. Never stored: for a kiosk, put it in the URL |
+| Refresh | `poll=<ms>` | re-read interval for items inside groups (default 1000, `0` turns it off; the menu offers Off, 0.5, 1, 2 and 5 s) |
 
-`layout` and `scale` apply to that page only; the menu's choice, kept by the
-browser, is unchanged.
+Older names are still accepted: `disableList`, `disableMenu` and `scale`.
 
 **Items inside groups (workaround)**: Chataigne 1.10.5 sends value feedback
 only for a dashboard's top-level items; a group does not relay its items'

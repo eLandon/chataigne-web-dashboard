@@ -2,73 +2,69 @@ import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { inject as controller} from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
-import { computed } from '@ember/object';
+import { set } from '@ember/object';
 import { action } from '@ember/object';
 
 export default class ApplicationController extends Controller {
-    queryParams = ['disableMenu', 'disableList', 'fit', 'layout', 'scale', 'fullscreen', 'poll']
-    @tracked disableMenu = false
-    @tracked disableList = false
+    // URL options: same names as the menu's options, for this page only
+    // (see services/settings.js). disableMenu, disableList and scale are
+    // older names, still accepted.
+    // (hideMenu is read into hideMenuParam: hideMenu is the menu's close action)
+    queryParams = ['layout', 'scaleLayout', 'fullscreen', 'hideList', { hideMenuParam: 'hideMenu' },
+        'fit', 'poll', 'disableMenu', 'disableList', 'scale']
+    urlValues = {}
 
-    // fit=canvas: the Canvas Size is the frame (default: the visible items)
-    get fit() {
-        return this.settings.fit;
+    urlParam(param) {
+        return this.urlValues[param] || "";
     }
 
-    set fit(value) {
-        this.settings.fit = value || "";
+    // param: the URL's name; option: the setting; parse: text -> value or undefined
+    setUrlParam(param, option, value, parse) {
+        this.urlValues[param] = value || "";
+        let v = (value === null || value === undefined || value === "") ? undefined : parse(String(value));
+        this.settings.setUrlOption(option, v);
     }
 
+    get layout() { return this.urlParam('layout'); }
+    set layout(v) { this.setUrlParam('layout', 'layout', v, parseBool); }
+    get scaleLayout() { return this.urlParam('scaleLayout'); }
+    set scaleLayout(v) { this.setUrlParam('scaleLayout', 'scaleLayout', v, parseBool); }
+    get scale() { return this.urlParam('scale'); }
+    set scale(v) { this.setUrlParam('scale', 'scaleLayout', v, parseBool); }
+    get hideList() { return this.urlParam('hideList'); }
+    set hideList(v) { this.setUrlParam('hideList', 'hideList', v, parseBool); }
+    get disableList() { return this.urlParam('disableList'); }
+    set disableList(v) { this.setUrlParam('disableList', 'hideList', v, parseBool); }
+    get hideMenuParam() { return this.urlParam('hideMenuParam'); }
+    set hideMenuParam(v) { this.setUrlParam('hideMenuParam', 'hideMenu', v, parseBool); }
+    get disableMenu() { return this.urlParam('disableMenu'); }
+    set disableMenu(v) { this.setUrlParam('disableMenu', 'hideMenu', v, parseBool); }
+    // fit=canvas: the Canvas Size is the frame; fit=items: the visible items
+    get fit() { return this.urlParam('fit'); }
+    set fit(v) { this.setUrlParam('fit', 'fit', v, t => (t == "canvas" || t == "items") ? t : undefined); }
     // poll=<ms>: how often items inside groups are re-read (0: never)
-    get poll() {
-        return this.pollParam || "";
-    }
-
-    set poll(value) {
-        this.pollParam = value || "";
-        let ms = parseInt(value);
-        if (!isNaN(ms) && ms >= 0) this.settings.pollInterval = (ms > 0 && ms < 200) ? 200 : ms;
-    }
-
-    // layout=true|false and scale=true|false: same as the menu's Layout and
-    // Scale Layout, for this page only (the menu's choice, kept by the
-    // browser, is not changed)
-    get layout() {
-        return this.settings.layoutParam;
-    }
-
-    set layout(value) {
-        this.settings.layoutParam = value || "";
-        if (value == "true" || value == "false") this.settings.displayLayout = (value == "true");
-    }
-
-    get scale() {
-        return this.settings.scaleParam;
-    }
-
-    set scale(value) {
-        this.settings.scaleParam = value || "";
-        if (value == "true" || value == "false") this.settings.scaleLayout = (value == "true");
-    }
+    get poll() { return this.urlParam('poll'); }
+    set poll(v) { this.setUrlParam('poll', 'poll', v, parsePoll); }
 
     // fullscreen=true: browsers only allow full screen after a user action,
     // so the page goes full screen on the first touch or click
-    get fullscreen() {
-        return this.settings.fullscreenParam;
+    get fullscreen() { return this.urlParam('fullscreen'); }
+    set fullscreen(v) {
+        this.setUrlParam('fullscreen', 'fullscreen', v, parseBool);
+        this.armFullscreen();
     }
 
-    set fullscreen(value) {
-        this.settings.fullscreenParam = value || "";
-        if (value == "true" && !this.fullscreenArmed) {
-            this.fullscreenArmed = true;
-            let enter = () => {
-                if (!this.fullscreenService.isEnabled) {
-                    this.fullscreenService.enable();
-                    this.onResize();
-                }
-            };
-            document.addEventListener("pointerdown", enter, { once: true, capture: true });
-        }
+    armFullscreen() {
+        if (!this.settings.fullscreen || this.fullscreenArmed) return;
+        this.fullscreenArmed = true;
+        let enter = () => {
+            this.fullscreenArmed = false;
+            if (this.settings.fullscreen && !this.fullscreenService.isEnabled) {
+                this.fullscreenService.enable();
+                this.onResize();
+            }
+        };
+        document.addEventListener("pointerdown", enter, { once: true, capture: true });
     }
 
     @service('chataigne-websocket') socket
@@ -78,8 +74,15 @@ export default class ApplicationController extends Controller {
     @tracked loaded = false
 
     init() {
-        super.init();
-        // this.socket.init();
+        super.init(...arguments);
+        // a stored Fullscreen choice: full screen again on the first touch
+        this.armFullscreen();
+        // leaving full screen (Esc) forgets the menu's Fullscreen choice
+        document.addEventListener("fullscreenchange", () => {
+            if (!document.fullscreenElement && this.settings.prefs.fullscreen && !this.settings.isFromUrl('fullscreen')) {
+                this.settings.setMenuOption('fullscreen', false);
+            }
+        });
     }
 
     get isConnected() {
@@ -87,28 +90,60 @@ export default class ApplicationController extends Controller {
     }
 
     get disableMenuComputed() {
-        return this.disableMenu || this.settings.hideMenu;
+        return this.settings.hideMenu;
     }
 
     get disableListComputed() {
-        return this.disableList || this.settings.hideList;
+        return this.settings.hideList;
+    }
+
+    // a menu click stores the choice and drops the URL's override
+    menuSet(option, value, params) {
+        this.settings.setMenuOption(option, value);
+        for (const p of params) if (this.urlParam(p)) set(this, p, "");
+    }
+
+    get pollChoices() {
+        let current = this.settings.pollInterval;
+        return [0, 500, 1000, 2000, 5000].map(ms => ({
+            ms, label: ms == 0 ? "Off" : (ms / 1000) + " s", selected: ms == current
+        }));
+    }
+
+    @action
+    setPoll(e) {
+        this.menuSet('poll', parseInt(e.target.value), ['poll']);
+    }
+
+    @action
+    stop(e) {
+        e.stopPropagation();
+    }
+
+    @action
+    toggleFit(e) {
+        this.menuSet('fit', this.settings.fitCanvas ? "items" : "canvas", ['fit']);
+        this.onResize();
+        e.stopPropagation();
     }
 
     @action
     toggleDisplayLayout(e) {
-        this.settings.toggleDisplayLayout();
+        this.menuSet('layout', !this.settings.displayLayout, ['layout']);
         e.stopPropagation();
     } 
 
     @action
     toggleScaleLayout(e) {
-        this.settings.toggleScaleLayout();
+        this.menuSet('scaleLayout', !this.settings.scaleLayout, ['scaleLayout', 'scale']);
         e.stopPropagation();
     } 
 
     @action
     toggleFullscreen(e) {
+        let on = !this.fullscreenService.isEnabled;
         this.fullscreenService.toggle();
+        this.menuSet('fullscreen', on, ['fullscreen']);
         this.onResize();
 
         e.stopPropagation();
@@ -116,13 +151,13 @@ export default class ApplicationController extends Controller {
 
     @action
     toggleHideList(e) {
-        this.settings.toggleHideList();
+        this.menuSet('hideList', !this.settings.hideList, ['hideList', 'disableList']);
         e.stopPropagation();
     }
 
     @action
     toggleHideMenu(e) {
-        this.settings.toggleHideMenu();
+        this.menuSet('hideMenu', !this.settings.hideMenu, ['hideMenuParam', 'disableMenu']);
         e.stopPropagation();
     }
 
@@ -161,7 +196,6 @@ export default class ApplicationController extends Controller {
         this.settings.menuOpen = true;
     }
 
-    @computed("settings.dashboardScale", "settings.scaleLayout", "settings.displayLayout", "settings.viewWidth", "settings.viewHeight")
     get scaleStyle() {
         if (this.settings.displayLayout) {
             let scale = this.settings.dashboardScale;
@@ -178,4 +212,16 @@ export default class ApplicationController extends Controller {
             return {}
         }
     }
+}
+
+function parseBool(t) {
+    if (t == "true" || t == "1") return true;
+    if (t == "false" || t == "0") return false;
+    return undefined;
+}
+
+function parsePoll(t) {
+    let ms = parseInt(t);
+    if (isNaN(ms) || ms < 0) return undefined;
+    return (ms > 0 && ms < 200) ? 200 : ms;
 }

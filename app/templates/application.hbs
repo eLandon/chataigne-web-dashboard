@@ -4,21 +4,33 @@
         <h1>Settings</h1>
         <ul class="settings unselectable">
             <li class="{{ if this.fullscreenService.isEnabled "enabled" "" }}">    
-                <a {{on "click" this.toggleFullscreen}}><span class="icon-enlarge"></span> Fullscreen</a>
+                <a {{on "click" this.toggleFullscreen}}><span class="icon-enlarge"></span> Fullscreen{{#if this.settings.urlSet.fullscreen}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
             </li>
             <li class="{{ if this.settings.displayLayout "enabled" "" }}">    
-                <a {{on "click" this.toggleDisplayLayout}}><span class="icon-newspaper"></span> Layout</a>
+                <a {{on "click" this.toggleDisplayLayout}}><span class="icon-newspaper"></span> Layout{{#if this.settings.urlSet.layout}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
             </li>
             {{#if this.settings.displayLayout }}
                 <li class="{{ if this.settings.scaleLayout "enabled" "" }}">    
-                    <a {{on "click" this.toggleScaleLayout}}><span class="icon-search"></span> Scale Layout</a>
+                    <a {{on "click" this.toggleScaleLayout}}><span class="icon-search"></span> Scale Layout{{#if this.settings.urlSet.scaleLayout}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
+                </li>
+                <li class="{{ if this.settings.fitCanvas "enabled" "" }}">    
+                    <a {{on "click" this.toggleFit}}><span class="icon-checkmark"></span> Canvas Size Frame{{#if this.settings.urlSet.fit}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
                 </li>
             {{/if}}
             <li class="{{ if this.disableListComputed "enabled" "" }}">    
-                <a {{on "click" this.toggleHideList}}><span class="icon-list"></span> Hide Dashboard List</a>
+                <a {{on "click" this.toggleHideList}}><span class="icon-list"></span> Hide Dashboard List{{#if this.settings.urlSet.hideList}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
             </li>
             <li class="{{ if this.disableMenuComputed "enabled" "" }}">    
-                <a {{on "click" this.toggleHideMenu}}><span class="icon-menu"></span> Hide Menu</a>
+                <a {{on "click" this.toggleHideMenu}}><span class="icon-menu"></span> Hide Menu{{#if this.settings.urlSet.hideMenu}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
+            </li>
+            <li class="{{ if this.settings.pollInterval "enabled" "" }}">
+                <a {{on "click" this.stop}}><span class="icon-checkmark"></span> <span title="Re-read of items inside groups">Refresh</span>
+                    <select class="poll-select" {{on "change" this.setPoll}} {{on "click" this.stop}}>
+                        {{#each this.pollChoices as |c|}}
+                            <option value={{c.ms}} selected={{c.selected}}>{{c.label}}</option>
+                        {{/each}}
+                    </select>
+                {{#if this.settings.urlSet.poll}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
             </li>
         </ul>
 
@@ -26,7 +38,7 @@
             <li><span>Websocket</span> <span class="{{ if this.socket.isConnected "active" "error" }}" title="{{ this.socket.address }}">{{ if this.socket.isConnected "Connected" "Disconnected" }}</span></li>
             <li><span>App</span> {{ this.settings.appName}}</li>
             <li><span>App Version</span> {{ this.settings.appVersion }}</li>
-            <li><span>Web Dashboard</span> {{app-version versionOnly=true}}</li>
+            <li><span>Web Dashboard</span> {{app-version}}</li>
         </ul>
     </div>
 </div>

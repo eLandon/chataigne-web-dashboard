@@ -66,6 +66,26 @@
                 }
 
                 border-bottom: 1px solid #232323;
+                position: relative;
+
+                // the option is set by the URL for this page
+                .url-flag {
+                    margin-left: 8px;
+                    vertical-align: middle;
+                    font-size: 10px;
+                    padding: 1px 4px;
+                    border: 1px solid currentColor;
+                    border-radius: 3px;
+                    pointer-events: none;
+                    opacity: 0.8;
+                }
+
+                .poll-select {
+                    margin-left: 10px;
+                    background: $control-background;
+                    color: #e0e0e0;
+                    border: none;
+                }
             }
 
             li.enabled {
