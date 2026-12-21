@@ -1,38 +1,61 @@
 <ControlContainer 
     @control={{@control}} 
-    @showLabel={{ @control.showLabel }}
+    @showLabel={{ this.containerLabel }}
 >
     <div class="clear"></div>
-    <div class="main-input">
-        {{#if this.showDisplay }}
-            {{!-- StringParameterUI: a label that wraps or ends with "..."
-                  like drawFittedText; a click edits it, as in Chataigne --}}
-            <div 
-                class="string-display {{ if @control.showLabel "centred" "top-left" }} {{ if @control.readOnly "readOnly" "" }}"
-                {{ style this.customizeStyles }}
-                role="button"
-                tabindex={{ if @control.readOnly "-1" "0" }}
-                {{ on "click" this.startEditing }}
-                {{ on "focus" this.startEditing }}
-            >
-                <span 
-                    class="string-text"
-                    {{ did-insert this.fit }}
-                    {{ did-update this.fit @control.value @control.width @control.height @control.textSize }}
-                >{{ @control.value }}</span>
+    <div class="main-input {{ if this.inlineLabel (if this.labelAbove "string-label-above" "string-label-left") "" }}">
+        {{#if this.inlineLabel }}
+            {{!-- StringParameterUI draws its label left of the value; on
+                  several lines it goes above, so it never covers the text --}}
+            <div class="string-label unselectable" {{ style this.labelStyle }}>
+                <span
+                    class="string-label-text"
+                    {{ did-insert this.fitLabel }}
+                    {{ did-update this.fitLabel @control.label @control.width @control.height }}
+                >{{ @control.label }}</span>
             </div>
-        {{else}}
-            <Input 
-                value={{@control.value}} 
-                disabled={{@control.readOnly}}
-                {{on "change" this.input}} 
-                {{on "change" this.update}} 
-                {{on "blur" this.stopEditing}}
-                class="string-input"
-                {{ style this.customizeStyles }}
-                {{ autofocus }}
-            />
         {{/if}}
+        <div class="string-value">
+            {{#if this.showDisplay }}
+                {{!-- a label that wraps or ends with "..." like drawFittedText,
+                      line breaks kept; a click edits it, as in Chataigne --}}
+                <div 
+                    class="string-display {{ if this.centred "centred" "top-left" }} {{ if @control.readOnly "readOnly" "" }}"
+                    {{ style this.customizeStyles }}
+                    role="button"
+                    tabindex={{ if @control.readOnly "-1" "0" }}
+                    {{ on "click" this.startEditing }}
+                    {{ on "focus" this.startEditing }}
+                >
+                    <span 
+                        class="string-text"
+                        {{ did-insert this.fit }}
+                        {{ did-update this.fit @control.value @control.width @control.height @control.textSize }}
+                    >{{ @control.value }}</span>
+                </div>
+            {{else if this.multiline }}
+                {{!-- Enter validates, Shift+Enter starts a new line --}}
+                <textarea
+                    class="string-input string-textarea"
+                    disabled={{ @control.readOnly }}
+                    {{ style this.customizeStyles }}
+                    {{ did-insert this.focusEditor }}
+                    {{ on "keydown" this.keydown }}
+                    {{ on "blur" this.commit }}
+                >{{ @control.value }}</textarea>
+            {{else}}
+                <input
+                    type="text"
+                    class="string-input"
+                    value={{ @control.value }}
+                    disabled={{ @control.readOnly }}
+                    {{ style this.customizeStyles }}
+                    {{ did-insert this.focusEditor }}
+                    {{ on "keydown" this.keydown }}
+                    {{ on "blur" this.commit }}
+                />
+            {{/if}}
+        </div>
     </div>
     {{yield}}
 </ControlContainer>

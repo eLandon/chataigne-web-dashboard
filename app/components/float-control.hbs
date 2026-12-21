@@ -7,7 +7,7 @@
     
     <div class="secondary-container">
         {{#if (and @control.isTextUI @control.showLabel) }}
-            <label class="text-ui-label unselectable">{{ @control.label }}</label>
+            <label class="text-ui-label unselectable" {{ did-insert this.fitLabel }} {{ did-update this.fitLabel @control.label @control.width }}>{{ @control.label }}</label>
         {{/if}}
         {{#if @control.isTime }}
             <Input 
@@ -50,7 +50,7 @@
                 />
             </ColorIndicator>
         {{else}}
-                {{#if @control.isRotarySlider }}
+                {{#if (and @control.isRotarySlider this.hasRange) }}
                     <RotarySlider 
                         @name={{ @control.id }}
                         @value={{ @control.value }}

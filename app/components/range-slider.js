@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
+import { formatTime } from '../utils/time';
 
 
 export default class RangeSliderComponent extends Component {
@@ -20,7 +21,7 @@ export default class RangeSliderComponent extends Component {
     }
 
     get roundedValue() {
-        let rounded = Number.parseFloat(this.args.value).toFixed(3);
+        let rounded = Number.parseFloat(this.args.value).toFixed(this.args.isInteger ? 0 : 3);
         return rounded;
     }
 
@@ -278,24 +279,8 @@ export default class RangeSliderComponent extends Component {
     }
 
     get time() {
-        const value = this.args.value;
-        let hours = Math.floor(value / 60 / 60);
-        let minutes = Math.floor(value / 60 - hours * 60);
-        let seconds = Math.floor(value - hours * 60 * 60 - minutes * 60);
-        let ms = (value - hours*60*60 - minutes*60 - seconds) * 1000;
-        ms = parseInt(Math.round(ms));
-        hours = (hours < 10) ? "0"+hours : hours;
-        minutes = (minutes < 10) ? "0"+minutes : minutes;
-        seconds = (seconds < 10) ? "0"+seconds : seconds;
-    
-        if (ms < 10) {
-          ms = "00" + ms;
-        } else if (ms < 100) {
-          ms = "0" + ms;
-        }
-     
-        return hours + ":" + minutes + ":" + seconds + "." + ms;
-    }
+    return formatTime(this.args.value);
+  }
 
 
     remapValue (value, in_min, in_max, out_min, out_max) {

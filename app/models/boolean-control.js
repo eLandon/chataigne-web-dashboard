@@ -19,6 +19,7 @@ export default class BooleanControlModel extends Control {
 
         if (c) return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + c[3]/255 + ")";
         
-        return "rgba(0,0,0,0)";
+        // ColorStatusUI: black at 40 % when no colour matches the value
+        return "rgba(0,0,0,0.4)";
     }
 }

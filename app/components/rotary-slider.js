@@ -5,6 +5,20 @@ import { inject as service } from '@ember/service';
 
 
 export default class RotarySliderComponent extends RangeSlider {
+    // Dragging up or right raises the value (relative to where the drag
+    // started, see RangeSlider.startDiff): crossing the knob's width plus
+    // height covers the whole range.
+    calculateValue(event, srcElement) {
+        let touch = event.type.includes("touch");
+        let pageX = touch ? event.targetTouches[0].pageX : event.pageX;
+        let pageY = touch ? event.targetTouches[0].pageY : event.pageY;
+        let rect = srcElement.getBoundingClientRect();
+        let size = (rect.width + rect.height) || 1;
+        let d = (pageX - rect.left) - (pageY - rect.top);
+        if (this.altKeyPressed) d = d / 4;
+        return d / size * (this.args.max - this.args.min);
+    }
+
     get arcData() {
         let w = this.width;
         let h = this.height;

@@ -11,6 +11,8 @@
                     for={{@control.id}} 
                     class="control-label unselectable {{ if @control.textColor "normalMixBlendMode" "" }} {{ if @control.readOnly "readOnly" "" }}"
                     {{ style this.fontStyles }}
+                    {{ did-insert this.fitLabel }}
+                    {{ did-update this.fitLabel @control.label @control.width @control.height @control.textSize }}
                 >
                     {{@control.label}}
                 </label>

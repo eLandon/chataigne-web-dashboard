@@ -31,6 +31,11 @@ and does not say whether it is. By default the page is fitted to the visible
 items; add `fit=canvas` to the URL (e.g. `#/Main?fit=canvas`) to use the
 Canvas Size as the frame, as in Chataigne.
 
+**Editing**: a String is edited on a click; Enter validates, Shift+Enter
+starts a new line (multi-line items), Esc cancels. A Color opens the
+browser's picker, which sets R, G and B and keeps the alpha. A Time value can
+be typed as `[-][[hh:]mm:]ss[.mmm]`.
+
 **Display options**: each option is in the menu and in the URL (after the
 dashboard name, e.g. `#/Main?hideMenu=true&fit=canvas`). The menu's choice is
 kept by the browser; the URL's applies to that page only, is never stored and

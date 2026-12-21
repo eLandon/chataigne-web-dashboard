@@ -29,12 +29,14 @@ function fit(element, maxLines) {
   const cs = getComputedStyle(parent);
   const available = parent.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
   const natural = element.scrollWidth;
-  if (available <= 0 || natural <= available) return;
+  // line breaks in the text are kept when several lines are allowed
+  const hasBreak = maxLines > 1 && /\n/.test(element.textContent.trim());
+  if (available <= 0 || (natural <= available && !hasBreak)) return;
 
   // several lines allowed: JUCE first wraps at spaces, and shrinks the
   // font if the lines do not fit in height
   if (maxLines > 1 && /\s/.test(element.textContent.trim())) {
-    style.whiteSpace = 'normal';
+    style.whiteSpace = 'pre-wrap';
     style.display = '-webkit-box';
     style.webkitBoxOrient = 'vertical';
     style.webkitLineClamp = String(maxLines);

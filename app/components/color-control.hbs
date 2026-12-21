@@ -12,7 +12,11 @@
     
     <div class="clear"></div>
 
-    <div class="main-input">
+    <div class="main-input color-main">
+        {{!-- the colour with its transparency, over a checkerboard; the
+              browser's picker (transparent on top) only sets R, G and B,
+              so the alpha is kept --}}
+        <div class="color-swatch" {{ style this.swatchStyle }}></div>
         <Input 
             value={{ @control.hex }} 
             disabled={{ @control.readOnly }}

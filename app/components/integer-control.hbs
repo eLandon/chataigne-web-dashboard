@@ -1,10 +1,14 @@
 <ControlContainer 
     @control={{@control}} 
+    @extraClass={{ if @control.isTextUI "text-ui" "" }}
     @showLabel={{ this.showLabel }}
     @readOnly={{@control.readOnly}}
 >
     
     <div class="secondary-container">
+        {{#if (and @control.isTextUI @control.showLabel) }}
+            <label class="text-ui-label unselectable" {{ did-insert this.fitLabel }} {{ did-update this.fitLabel @control.label @control.width }}>{{ @control.label }}</label>
+        {{/if}}
         {{#if @control.isTime }}
             <Input 
                 value={{ this.time }} 
@@ -56,6 +60,7 @@
                         @label={{ @control.label }}
                         @showLabel={{ @control.showLabel }}
                         @isTime={{ @control.isTime }}
+                        @isInteger={{ true }}
                         
                         @min={{ @control.minVal }}
                         @max={{ @control.maxVal }}
@@ -83,6 +88,7 @@
                         @showValue={{ @control.showValue }}
                         @showLabel={{ @control.showLabel }}
                         @isTime={{ @control.isTime }}
+                        @isInteger={{ true }}
 
                         @label={{ @control.label }}
                         
@@ -113,6 +119,7 @@
                     {{ on "change" this.update }} 
                     {{ style this.customizeStyles }}
                 />
+                {{#unless @control.readOnly }}
                 <button class="increment" 
                     {{ on "click" this.increment}} 
                     disabled={{ @control.readOnly}}
@@ -133,6 +140,7 @@
                     {{did-insert this.registerListener}}
                     {{will-destroy this.unregisterListener}}
                 >-</button>
+                {{/unless}}
             {{/if}}
         {{/if}}
         

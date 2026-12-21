@@ -1,6 +1,7 @@
 import FloatControlComponent from './float-control';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
+import { formatTime } from '../utils/time';
 
 export default class IntegerControlComponent extends FloatControlComponent {
   @tracked editing = false
@@ -21,23 +22,7 @@ export default class IntegerControlComponent extends FloatControlComponent {
   }
 
   get time() {
-    const value = this.args.control.value;
-    let hours = Math.floor(value / 60 / 60);
-    let minutes = Math.floor(value / 60 - hours * 60);
-    let seconds = Math.floor(value - hours * 60 * 60 - minutes * 60);
-    let ms = (value - hours*60*60 - minutes*60 - seconds) * 1000;
-    ms = parseInt(Math.round(ms));
-    hours = (hours < 10) ? "0"+hours : hours;
-    minutes = (minutes < 10) ? "0"+minutes : minutes;
-    seconds = (seconds < 10) ? "0"+seconds : seconds;
-
-    if (ms < 10) {
-      ms = "00" + ms;
-    } else if (ms < 100) {
-      ms = "0" + ms;
-    }
- 
-    return hours + ":" + minutes + ":" + seconds + "." + ms;
+    return formatTime(this.args.control.value);
   }
 
   @action
@@ -48,6 +33,7 @@ export default class IntegerControlComponent extends FloatControlComponent {
   get showLabel() {
     if (!this.settings.displayLayout) return true;
     if (!this.args.control.showLabel) return false;
+    if (this.args.control.isTextUI) return false;
     return (this.args.control.isColorIndicator && !this.args.control.isRotarySlider) || !this.args.control.hasRange;
   }
 

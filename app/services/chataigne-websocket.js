@@ -15,6 +15,7 @@ export default class WebsocketService extends Service {
     @tracked address = 'ws://' + location.host
 
     @tracked isConnected = false
+    lastSent = {}   // address -> time of the last value sent
 
     init() {
         super.init(...arguments);
@@ -76,10 +77,13 @@ export default class WebsocketService extends Service {
         if (addresses.size == 0 && containers.size == 0) return;
 
         this.refreshingGroups = true;
+        let started = Date.now();
         fetch(this.urlService.devUrl('/data'))
             .then(response => response.json())
             .then(data => {
                 let apply = (address, value) => {
+                    // a value sent during this read may not be in it yet
+                    if ((this.lastSent[address] || 0) >= started - 500) return;
                     if (value !== undefined && value !== null) this.updateLocalItems(address, value);
                 };
                 let walkContainer = (node) => {
@@ -177,6 +181,7 @@ export default class WebsocketService extends Service {
         const data = { 'controlAddress' : address, 'value': value };
         devLog('Sending feedback for ' + address + ': ' + value);
         this.socket.send(JSON.stringify(data));
+        this.lastSent[address] = Date.now();
         this.updateLocalItems(address, value);
     }
 

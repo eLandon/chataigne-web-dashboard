@@ -1,6 +1,8 @@
 import Component from '@glimmer/component';
 import { inject as service } from '@ember/service';
 import { cssFontSize } from '../utils/chataigne-ui';
+import { action } from '@ember/object';
+import shrinkLabel from '../utils/shrink-label';
 
 export default class ControlContainerComponent extends Component {
   @service('settings') settings
@@ -92,6 +94,11 @@ export default class ControlContainerComponent extends Component {
   // (only sent by recent versions, hence the strict test)
   get isTransparent() {
     return this.args.control.opaqueBackground === false;
+  }
+
+  @action
+  fitLabel(element) {
+    if (this.settings.displayLayout) shrinkLabel(element);
   }
 
   get showLabel() {

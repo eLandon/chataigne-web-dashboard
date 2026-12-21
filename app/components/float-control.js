@@ -1,5 +1,7 @@
 import ControlComponent from './control';
 import { action } from '@ember/object';
+import { formatTime, parseTime } from '../utils/time';
+import shrinkLabel from '../utils/shrink-label';
 
 export default class FloatControlComponent extends ControlComponent {
   get roundedValue() {
@@ -13,40 +15,9 @@ export default class FloatControlComponent extends ControlComponent {
     event = (event) ? event : type; 
     
     if (type == "time" || control.isTime) {
-      let time = event.target.value;
-
-      time = time.split(".");
-      let ms = time.length > 1 ? time[1] : "0";
-      if (ms.length < 2) {
-        ms = parseInt(ms + "00");
-      } else if (ms.length < 3) {
-        ms = parseInt(ms + "0");
-      } else {
-        ms = parseInt(ms);
-      }
-
-      time = time[0].split(":");
-      
-      let hours = 0;
-      let minutes = 0;
-      let seconds = 0;
-
-      if (time.length > 2) {
-        hours = time[0] ? parseInt(time[0]) : 0;
-        minutes = time[1] ? parseInt(time[1]) : 0;
-        seconds = time[2] ? parseInt(time[2]) : 0;
-      } else if (time.length == 2) {
-        minutes = time[0] ? parseInt(time[0]) : 0;
-        seconds = time[1] ? parseInt(time[1]) : 0;
-      } else if (time.length == 1) {
-        seconds = time[0] ? parseInt(time[0]) : 0;
-      }
-
-      if (control.modelName == "integer-control") {
-        ms = 0;
-      }
-
-      const result = hours*60*60 + minutes*60 + seconds + ms/1000;
+      let result = parseTime(event.target.value);
+      if (isNaN(result)) return;
+      if (control.modelName == "integer-control") result = Math.round(result);
       control.value = result;
     } else {
       event = type;
@@ -106,23 +77,12 @@ export default class FloatControlComponent extends ControlComponent {
   }
   
   get time() {
-    const control = this.args.control;
-    let hours = Math.floor(control.value / 60 / 60);
-    let minutes = Math.floor(control.value / 60 - hours * 60);
-    let seconds = Math.floor(control.value - hours * 60 * 60 - minutes * 60);
-    let ms = (control.value - hours*60*60 - minutes*60 - seconds) * 1000;
-    ms = parseInt(Math.round(ms));
-    hours = (hours < 10) ? "0"+hours : hours;
-    minutes = (minutes < 10) ? "0"+minutes : minutes;
-    seconds = (seconds < 10) ? "0"+seconds : seconds;
+    return formatTime(this.args.control.value);
+  }
 
-    if (ms < 10) {
-      ms = "00" + ms;
-    } else if (ms < 100) {
-      ms = "0" + ms;
-    }
- 
-    return hours + ":" + minutes + ":" + seconds + "." + ms;
+  @action
+  fitLabel(element) {
+    shrinkLabel(element);
   }
 
   get customizeStyles() {
