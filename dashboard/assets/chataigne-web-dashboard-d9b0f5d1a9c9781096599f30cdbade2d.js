@@ -1845,4 +1845,4 @@ return l=e.done,e},e:function(e){u=!0,a=e},f:function(){try{l||null==n.return||n
 try{for(l.s();!(i=l.n()).done;){var u=i.value,c=parseFloat(u||"0")
 if(isNaN(c))return NaN
 a=60*a+c}}catch(s){l.e(s)}finally{l.f()}return n*a}})),define("chataigne-web-dashboard/config/environment",[],(function(){try{var e="chataigne-web-dashboard/config/environment",t=document.querySelector('meta[name="'+e+'"]').getAttribute("content"),r={default:JSON.parse(decodeURIComponent(t))}
-return Object.defineProperty(r,"__esModule",{value:!0}),r}catch(n){throw new Error('Could not read config from meta tag with name "'+e+'".')}})),runningTests||require("chataigne-web-dashboard/app").default.create({name:"chataigne-web-dashboard",version:"1.3.0-beta.12+a7636532"})
+return Object.defineProperty(r,"__esModule",{value:!0}),r}catch(n){throw new Error('Could not read config from meta tag with name "'+e+'".')}})),runningTests||require("chataigne-web-dashboard/app").default.create({name:"chataigne-web-dashboard",version:"1.3.0-beta.13+73eb7fd7"})

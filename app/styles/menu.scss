@@ -1,6 +1,7 @@
 .menu-wrapper {
     overflow: hidden;
-    position: absolute;
+    // fixed: the veil covers the whole window, not only the dashboard canvas
+    position: fixed;
     z-index: 300;
     right: 0;
     top: 0;
