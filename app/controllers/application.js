@@ -64,7 +64,9 @@ export default class ApplicationController extends Controller {
         if (!vv) return;
         let root = document.documentElement.style;
         let update = () => {
-            root.setProperty('--vv-x', vv.offsetLeft + 'px');
+            // the button is anchored to the right edge of the page's viewport
+            let right = vv.offsetLeft + vv.width - document.documentElement.clientWidth;
+            root.setProperty('--vv-x', right + 'px');
             root.setProperty('--vv-y', vv.offsetTop + 'px');
             root.setProperty('--vv-s', String(1 / vv.scale));
         };
@@ -220,6 +222,10 @@ export default class ApplicationController extends Controller {
     @action
     openMenu() {
         this.settings.menuOpen = true;
+    }
+
+    get isScaled() {
+        return this.settings.displayLayout && this.settings.scaleLayout;
     }
 
     get scaleStyle() {

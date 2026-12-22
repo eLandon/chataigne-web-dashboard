@@ -80,6 +80,13 @@ html, body {
   overscroll-behavior-x: none;
 }
 
+// Scale Layout: the page always fits the window, so no scrollbars (the
+// transform does not shrink the layout box); two-finger zoom still works
+html:has(.wrapper-main.scaled),
+html:has(.wrapper-main.scaled) body {
+  overflow: hidden;
+}
+
 body {
     background: $background;
     color: $font;
@@ -111,11 +118,6 @@ body {
 
 .dashboard-list, .layout-options {
     margin: 5px;
-
-    // room for the menu button, top left
-    &.beside-menu {
-        margin-left: 45px;
-    }
 
     padding: 0;
     display: inline-block;
