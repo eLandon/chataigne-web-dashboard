@@ -111,6 +111,12 @@ body {
 
 .dashboard-list, .layout-options {
     margin: 5px;
+
+    // room for the menu button, top left
+    &.beside-menu {
+        margin-left: 45px;
+    }
+
     padding: 0;
     display: inline-block;
     position: absolute;
@@ -1056,11 +1062,11 @@ input[type="range"].no-top-margin {
 .range-slider-container {
     position: relative;
     cursor: ew-resize;
-    touch-action: pan-y
+    touch-action: pan-y pinch-zoom;
 }
 
 .range-slider-container.vertical {
-    touch-action: pan-x;
+    touch-action: pan-x pinch-zoom;
 }
 
 .range-slider-container.disabled {
@@ -1572,7 +1578,8 @@ button.increment:disabled, button.decrement:disabled {
 
 
 .fullscreen.layout {
-    touch-action: none;
+    // two-finger zoom stays possible
+    touch-action: pinch-zoom;
     -webkit-text-size-adjust: none;
 }
 
@@ -1767,7 +1774,7 @@ button.increment:disabled, button.decrement:disabled {
         overflow-x: hidden;
         overflow-y: auto;
         // a vertical swipe scrolls; sliders keep the horizontal drags
-        touch-action: pan-y;
+        touch-action: pan-y pinch-zoom;
         overscroll-behavior: contain;
     }
 

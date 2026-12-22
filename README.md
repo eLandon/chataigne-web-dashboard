@@ -31,6 +31,12 @@ and does not say whether it is. By default the page is fitted to the visible
 items; add `fit=canvas` to the URL (e.g. `#/Main?fit=canvas`) to use the
 Canvas Size as the frame, as in Chataigne.
 
+**Zoom and menu button**: two-finger zoom works everywhere on the page
+(sliders included). The menu button stays at the top left of the visible
+area, also when the page is scrolled or zoomed. With Scale Layout on, the
+browser's own zoom (Ctrl +/-) is cancelled by the fit to the window: use
+two fingers (or a touchpad pinch), or `scaleLayout=false`.
+
 **Container items** (responsive mode): the parameters spread over rows and
 columns to fill the item. Rows grow up to `--cc-row-max` (44 px) and shrink
 down to `--cc-row-min` (28 px, comfortable for a finger); columns are at least

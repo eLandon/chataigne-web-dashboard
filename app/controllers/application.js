@@ -57,6 +57,22 @@ export default class ApplicationController extends Controller {
         this.armFullscreen();
     }
 
+    // keeps the menu button at the top left of what is seen, through page
+    // scrolling and two-finger zoom
+    followVisualViewport() {
+        let vv = window.visualViewport;
+        if (!vv) return;
+        let root = document.documentElement.style;
+        let update = () => {
+            root.setProperty('--vv-x', vv.offsetLeft + 'px');
+            root.setProperty('--vv-y', vv.offsetTop + 'px');
+            root.setProperty('--vv-s', String(1 / vv.scale));
+        };
+        vv.addEventListener('resize', update);
+        vv.addEventListener('scroll', update);
+        update();
+    }
+
     armFullscreen() {
         if (!this.settings.fullscreen || this.fullscreenArmed) return;
         this.fullscreenArmed = true;
@@ -80,6 +96,7 @@ export default class ApplicationController extends Controller {
         super.init(...arguments);
         // a stored Fullscreen choice: full screen again on the first touch
         this.armFullscreen();
+        this.followVisualViewport();
         // leaving full screen (Esc) forgets the menu's Fullscreen choice
         document.addEventListener("fullscreenchange", () => {
             if (!document.fullscreenElement && this.settings.prefs.fullscreen && !this.settings.isFromUrl('fullscreen')) {

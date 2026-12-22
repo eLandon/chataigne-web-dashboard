@@ -124,10 +124,15 @@
 
 
 
+// Menu button: always at the top left of the visible area, also when the
+// page is scrolled or zoomed with two fingers (--vv-*: the visual viewport,
+// set by the application controller)
 .open-menu {
-    position: absolute;
+    position: fixed;
     top: 0;
-    right: 0;
+    left: 0;
+    transform: translate(var(--vv-x, 0px), var(--vv-y, 0px)) scale(var(--vv-s, 1));
+    transform-origin: top left;
     margin: 5px;
     z-index: 100;
 
