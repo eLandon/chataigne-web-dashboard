@@ -31,6 +31,12 @@ and does not say whether it is. By default the page is fitted to the visible
 items; add `fit=canvas` to the URL (e.g. `#/Main?fit=canvas`) to use the
 Canvas Size as the frame, as in Chataigne.
 
+**Container items** (responsive mode): the parameters spread over rows and
+columns to fill the item. Rows grow up to `--cc-row-max` (44 px) and shrink
+down to `--cc-row-min` (28 px, comfortable for a finger); columns are at least
+`--cc-column-min` (220 px) wide. Below the minimum the item scrolls
+vertically. The three values can be changed in `theme.css`.
+
 **Editing**: a String is edited on a click; Enter validates, Shift+Enter
 starts a new line (multi-line items), Esc cancels. A Color opens the
 browser's picker, which sets R, G and B and keeps the alpha. A Time value can
@@ -49,6 +55,7 @@ the opposite value (`false`, `items`) to override a stored choice.
 | Layout | `layout=false` | list view instead of Chataigne's layout |
 | Scale Layout | `scaleLayout=false` | layout at its native size, not scaled to the window |
 | Canvas Size Frame | `fit=canvas` | Canvas Size as the frame (default `items`: the visible items) |
+| Native Containers | `containers=native` | container items as in Chataigne: one column of small rows, scrolled if needed (default `responsive`, see below) |
 | Hide Dashboard List | `hideList=true` | hides the dashboard tabs |
 | Hide Menu | `hideMenu=true` | hides the menu button. Never stored: for a kiosk, put it in the URL |
 | Refresh | `poll=<ms>` | re-read interval for items inside groups (default 1000, `0` turns it off; the menu offers Off, 0.5, 1, 2 and 5 s) |

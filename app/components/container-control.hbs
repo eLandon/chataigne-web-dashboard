@@ -2,13 +2,16 @@
     @control={{@control}}
     @showLabel={{ false }}
 >
-    <div class="container-item" {{ style this.layoutStyle }}>
+    <div class="container-item {{ if this.native "native" "responsive" }} {{ if this.layout.scroll "scrolling" "" }}" {{ style this.layoutStyle }}>
         {{#if @control.root }}
             <div class="container-title">{{ @control.root.name }}</div>
-            <div class="container-columns">
-                {{#each @control.root.children as |node| }}
-                    <ContainerNode @node={{ node }} @readOnly={{ @control.readOnly }} />
-                {{/each}}
+            {{!-- the title stays; the rows scroll when they do not fit --}}
+            <div class="container-scroll">
+                <div class="container-columns">
+                    {{#each @control.root.children as |node| }}
+                        <ContainerNode @node={{ node }} @readOnly={{ @control.readOnly }} />
+                    {{/each}}
+                </div>
             </div>
         {{/if}}
     </div>

@@ -17,6 +17,9 @@
                     <a {{on "click" this.toggleFit}}><span class="icon-checkmark"></span> Canvas Size Frame{{#if this.settings.urlSet.fit}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
                 </li>
             {{/if}}
+            <li class="{{ if (eq this.settings.containerMode "native") "enabled" "" }}">
+                <a {{on "click" this.toggleContainers}}><span class="icon-newspaper"></span> Native Containers{{#if this.settings.urlSet.containers}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
+            </li>
             <li class="{{ if this.disableListComputed "enabled" "" }}">    
                 <a {{on "click" this.toggleHideList}}><span class="icon-list"></span> Hide Dashboard List{{#if this.settings.urlSet.hideList}}<span class="url-flag" title="set by the URL for this page">URL</span>{{/if}}</a>
             </li>

@@ -1,11 +1,19 @@
 {{#if @node.isContainer }}
     <div class="container-node container-group">
-        <div class="container-group-title" role="button" {{ on "click" this.toggle }}>
-            <span class="container-arrow">{{ if @node.expanded "▾" "▸" }}</span> {{ @node.name }}
+        {{!-- the title and the first row stay together in a column --}}
+        <div class="container-group-head">
+            <div class="container-group-title" role="button" {{ on "click" this.toggle }}>
+                <span class="container-arrow">{{ if @node.expanded "▾" "▸" }}</span> {{ @node.name }}
+            </div>
+            {{#if (and @node.expanded @node.firstChild) }}
+                <div class="container-group-content">
+                    <ContainerNode @node={{ @node.firstChild }} @readOnly={{ @readOnly }} />
+                </div>
+            {{/if}}
         </div>
         {{#if @node.expanded }}
             <div class="container-group-content">
-                {{#each @node.children as |child| }}
+                {{#each @node.otherChildren as |child| }}
                     <ContainerNode @node={{ child }} @readOnly={{ @readOnly }} />
                 {{/each}}
             </div>

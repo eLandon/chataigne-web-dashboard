@@ -11,7 +11,7 @@ export default class ApplicationController extends Controller {
     // older names, still accepted.
     // (hideMenu is read into hideMenuParam: hideMenu is the menu's close action)
     queryParams = ['layout', 'scaleLayout', 'fullscreen', 'hideList', { hideMenuParam: 'hideMenu' },
-        'fit', 'poll', 'disableMenu', 'disableList', 'scale']
+        'fit', 'poll', 'containers', 'disableMenu', 'disableList', 'scale']
     urlValues = {}
 
     urlParam(param) {
@@ -42,6 +42,9 @@ export default class ApplicationController extends Controller {
     // fit=canvas: the Canvas Size is the frame; fit=items: the visible items
     get fit() { return this.urlParam('fit'); }
     set fit(v) { this.setUrlParam('fit', 'fit', v, t => (t == "canvas" || t == "items") ? t : undefined); }
+    // containers=native|responsive: how container items are laid out
+    get containers() { return this.urlParam('containers'); }
+    set containers(v) { this.setUrlParam('containers', 'containers', v, t => (t == "native" || t == "responsive") ? t : undefined); }
     // poll=<ms>: how often items inside groups are re-read (0: never)
     get poll() { return this.urlParam('poll'); }
     set poll(v) { this.setUrlParam('poll', 'poll', v, parsePoll); }
@@ -117,6 +120,12 @@ export default class ApplicationController extends Controller {
 
     @action
     stop(e) {
+        e.stopPropagation();
+    }
+
+    @action
+    toggleContainers(e) {
+        this.menuSet('containers', this.settings.containerMode == "native" ? "responsive" : "native", ['containers']);
         e.stopPropagation();
     }
 

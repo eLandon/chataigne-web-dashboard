@@ -10,6 +10,10 @@
     --cwd-canvas-background: #222222;
     --cwd-text: #d1d1d1;
     --cwd-label: #dadada;
+    // container items, responsive mode: row height limits and column width
+    --cc-row-min: 28px;
+    --cc-row-max: 44px;
+    --cc-column-min: 220px;
     --cwd-radius: 2px;
     --cwd-active: #7eb357;
     --cwd-not-active: #303030;
@@ -1757,13 +1761,24 @@ button.increment:disabled, button.decrement:disabled {
         text-overflow: ellipsis;
     }
 
-    .container-columns {
+    .container-scroll {
         flex: 1 1 auto;
         min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        // a vertical swipe scrolls; sliders keep the horizontal drags
+        touch-action: pan-y;
+        overscroll-behavior: contain;
+    }
+
+    .container-columns {
         column-count: var(--cc-columns, 1);
         column-gap: 10px;
-        column-fill: auto;
-        overflow: hidden;
+        column-fill: balance;
+    }
+
+    .container-group-head {
+        break-inside: avoid;
     }
 
     .container-group-title {

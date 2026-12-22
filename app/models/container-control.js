@@ -26,6 +26,9 @@ export class ContainerNode {
     }
 
     get isContainer() { return this.type == "container"; }
+    // the first child goes with the title, so a title never ends a column
+    get firstChild() { return this.children[0]; }
+    get otherChildren() { return this.children.slice(1); }
     get isTrigger() { return this.type == "Trigger"; }
     get isBoolean() { return this.type == "Boolean"; }
     get isEnum() { return this.type == "Enum"; }

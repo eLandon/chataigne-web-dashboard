@@ -14,7 +14,8 @@ const STORED = {
     hideList: { key: "hideList", def: false },
     fullscreen: { key: "fullscreen", def: false },
     fit: { key: "fit", def: "items" },
-    poll: { key: "poll", def: 1000 }
+    poll: { key: "poll", def: 1000 },
+    containers: { key: "containers", def: "responsive" }
 };
 
 export default class SettingsService extends Service {
@@ -98,6 +99,8 @@ export default class SettingsService extends Service {
     get fitCanvas() { return this.fit == "canvas"; }
     // ms between re-reads of items inside groups; 0 = off
     get pollInterval() { return this.option("poll"); }
+    // container items: "responsive" (fill the item) or "native" (Chataigne)
+    get containerMode() { return this.option("containers"); }
 
     @computed('tabBgColor', 'tabBgColor.0')
     get tabBgColorRgba() {
